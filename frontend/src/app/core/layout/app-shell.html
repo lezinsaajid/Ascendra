@@ -1,0 +1,23 @@
+<div class="min-h-screen flex flex-col">
+  <header class="navbar bg-base-100 border-b border-base-300 px-4 lg:px-8">
+    <div class="flex-1">
+      <a routerLink="/kanban" class="text-xl font-semibold tracking-tight">Jobseeker</a>
+      <span class="ml-2 badge badge-ghost badge-sm hidden sm:inline-flex">Career OS</span>
+    </div>
+    <nav class="flex-none">
+      <ul class="menu menu-horizontal px-1 gap-1">
+        @for (item of navItems; track item.path) {
+          <li>
+            <a [routerLink]="item.path" routerLinkActive="active" class="rounded-lg">
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </header>
+
+  <main class="flex-1 container mx-auto px-4 py-6 lg:px-8 lg:py-8">
+    <router-outlet />
+  </main>
+</div>

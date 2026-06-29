@@ -1,0 +1,1 @@
+"""Jobseeker backend application package."""
