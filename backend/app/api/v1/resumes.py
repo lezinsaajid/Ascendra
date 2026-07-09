@@ -71,6 +71,45 @@ def download_resume(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
+@router.get("/{resume_id}/parse")
+def parse_resume(
+    resume_id: uuid.UUID,
+    current_user: UserResponse = Depends(get_current_user),
+    resume_service: ResumeService = Depends(get_resume_service),
+) -> dict:
+    try:
+        resume = resume_service.get_resume(resume_id, current_user.id)
+        file_path = resume_service.storage.get_file_path(resume.file_path)
+        
+        if not file_path.exists() or not file_path.is_file():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Resume file not found on storage server",
+            )
+        
+        # Read file content
+        with open(file_path, 'rb') as f:
+            content = f.read()
+        
+        # Parse resume
+        parsed_data = resume_service.parsing_service.parse_resume(
+            file_path=str(file_path),
+            content=content,
+            mime_type=resume.mime_type
+        )
+        
+        return parsed_data
+    except ResumeNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ResumePermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to parse resume: {str(exc)}"
+        ) from exc
+
+
 @router.patch("/{resume_id}", response_model=ResumeResponse)
 def rename_resume(
     resume_id: uuid.UUID,

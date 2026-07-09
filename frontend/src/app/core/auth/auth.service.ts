@@ -30,6 +30,10 @@ export class AuthService {
   // Signal-based user state
   readonly currentUser = signal<User | null>(null);
 
+  // Flags to prevent infinite refresh loops
+  private isRefreshing = false;
+  private refreshAttempted = false;
+
   get accessToken(): string | null {
     return this.token;
   }
@@ -51,23 +55,43 @@ export class AuthService {
       map((res) => {
         this.token = res.access_token;
         this.currentUser.set(res.user);
+        this.resetRefreshAttempted(); // Reset flag on successful login
         return res;
       })
     );
   }
 
   refresh(): Observable<TokenResponse> {
+    // Prevent concurrent refresh attempts
+    if (this.isRefreshing) {
+      return throwError(() => new Error('Refresh already in progress'));
+    }
+
+    this.isRefreshing = true;
+    this.refreshAttempted = true;
+
     return this.http.post<TokenResponse>(`${this.apiUrl}/refresh`, {}, { withCredentials: true }).pipe(
       map((res) => {
         this.token = res.access_token;
         this.currentUser.set(res.user);
+        this.isRefreshing = false;
+        this.refreshAttempted = false;
         return res;
       }),
       catchError((err) => {
         this.clearAuth();
+        this.isRefreshing = false;
         return throwError(() => err);
       })
     );
+  }
+
+  hasRefreshAttempted(): boolean {
+    return this.refreshAttempted;
+  }
+
+  resetRefreshAttempted(): void {
+    this.refreshAttempted = false;
   }
 
   logout(): Observable<void> {

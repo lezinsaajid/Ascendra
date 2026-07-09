@@ -12,6 +12,8 @@ from app.services.auth_service import AuthError, AuthService
 from app.services.storage_service import StorageService
 from app.services.resume_service import ResumeService
 from app.services.application_service import ApplicationService
+from app.services.insights_service import InsightsService
+from app.ai.services.parsing_service import ParsingService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -36,6 +38,14 @@ def get_application_service(
     resume_service: ResumeService = Depends(get_resume_service),
 ) -> ApplicationService:
     return ApplicationService(db, resume_service)
+
+
+def get_insights_service(db: Session = Depends(get_db)) -> InsightsService:
+    return InsightsService(db)
+
+
+def get_parsing_service() -> ParsingService:
+    return ParsingService()
 
 
 def get_current_user_id(

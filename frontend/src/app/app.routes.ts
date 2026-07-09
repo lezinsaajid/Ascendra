@@ -5,6 +5,7 @@ import { ApplicationsPage } from './features/applications/applications';
 import { InsightsPage } from './features/insights/insights';
 import { KanbanPage } from './features/kanban/kanban';
 import { ResumesPage } from './features/resumes/resumes';
+import { ActivityPage } from './features/activity/activity';
 import { LoginPage } from './features/auth/login/login';
 import { RegisterPage } from './features/auth/register/register';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
@@ -30,6 +31,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'kanban' },
       { path: 'kanban', component: KanbanPage, title: 'Kanban · Jobseeker' },
       { path: 'applications', component: ApplicationsPage, title: 'Applications · Jobseeker' },
+      { path: 'applications/:id/activity', component: ActivityPage, title: 'Activity · Jobseeker' },
       { path: 'insights', component: InsightsPage, title: 'Insights · Jobseeker' },
       { path: 'resumes', component: ResumesPage, title: 'Resumes · Jobseeker' },
     ],

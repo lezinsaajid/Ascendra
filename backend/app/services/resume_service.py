@@ -4,6 +4,7 @@ from app.core.config import settings
 from app.models.resume import Resume
 from app.repositories.resume_repository import ResumeRepository
 from app.services.storage_service import StorageService
+from app.ai.services.parsing_service import ParsingService
 
 
 class ResumeServiceError(Exception):
@@ -30,6 +31,7 @@ class ResumeService:
     def __init__(self, db: Session, storage_service: StorageService) -> None:
         self.repo = ResumeRepository(db)
         self.storage = storage_service
+        self.parsing_service = ParsingService()
 
     def list_resumes(self, user_id: uuid.UUID) -> list[Resume]:
         return self.repo.get_by_user_id(user_id)

@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ApplicationResponse, ApplicationService, ApplicationFilters } from '../../core/services/application.service';
+import { RouterLink } from '@angular/router';
+import { ApplicationResponse, ApplicationService, ApplicationFilters, ApplicationCreate, ApplicationUpdate } from '../../core/services/application.service';
 
 export const STATUS_OPTIONS = ['wishlist','applied','assessment','interview','hr_round','offer','rejected'];
 export const PRIORITY_OPTIONS = ['high','medium','low'];
@@ -20,7 +21,7 @@ const STATUS_BADGES: Record<string, string> = {
 @Component({
   selector: 'app-applications',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink],
   templateUrl: './applications.html',
   styleUrl: './applications.scss',
 })
@@ -139,7 +140,7 @@ export class ApplicationsPage implements OnInit {
     if (!this.form.company.trim() || !this.form.title.trim()) return;
 
     this.isSaving = true;
-    const payload = {
+    const payload: ApplicationCreate | ApplicationUpdate = {
       company: this.form.company.trim(),
       title: this.form.title.trim(),
       status: this.form.status,
@@ -154,8 +155,8 @@ export class ApplicationsPage implements OnInit {
     };
 
     const obs$ = this.isEditing && this.editingId
-      ? this.appService.updateApplication(this.editingId, payload)
-      : this.appService.createApplication(payload);
+      ? this.appService.updateApplication(this.editingId, payload as ApplicationUpdate)
+      : this.appService.createApplication(payload as ApplicationCreate);
 
     obs$.subscribe({
       next: () => {

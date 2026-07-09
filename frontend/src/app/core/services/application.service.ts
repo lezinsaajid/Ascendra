@@ -49,6 +49,34 @@ export interface ApplicationFilters {
   limit?: number;
 }
 
+export interface ApplicationCreate {
+  company: string;
+  title: string;
+  status?: string;
+  priority?: string;
+  source?: string;
+  url?: string;
+  salary_range?: string;
+  notes?: string;
+  resume_id?: string;
+  applied_at?: string;
+  tags?: string[];
+}
+
+export interface ApplicationUpdate {
+  company?: string;
+  title?: string;
+  status?: string;
+  priority?: string;
+  source?: string;
+  url?: string;
+  salary_range?: string;
+  notes?: string;
+  resume_id?: string;
+  applied_at?: string;
+  tags?: string[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApplicationService {
   private readonly http = inject(HttpClient);
@@ -70,11 +98,11 @@ export class ApplicationService {
     return this.http.get<ApplicationResponse>(`${this.apiUrl}/${id}`);
   }
 
-  createApplication(payload: Partial<ApplicationResponse> & { tags?: string[] }): Observable<ApplicationResponse> {
+  createApplication(payload: ApplicationCreate): Observable<ApplicationResponse> {
     return this.http.post<ApplicationResponse>(this.apiUrl, payload);
   }
 
-  updateApplication(id: string, payload: Partial<ApplicationResponse> & { tags?: string[] }): Observable<ApplicationResponse> {
+  updateApplication(id: string, payload: ApplicationUpdate): Observable<ApplicationResponse> {
     return this.http.patch<ApplicationResponse>(`${this.apiUrl}/${id}`, payload);
   }
 

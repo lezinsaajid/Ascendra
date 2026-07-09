@@ -27,6 +27,21 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           return throwError(() => error);
         }
 
+        // Don't attempt refresh if we already tried and failed
+        if (authService.hasRefreshAttempted()) {
+          authService.clearAuth();
+          router.navigate(['/login']);
+          return throwError(() => error);
+        }
+
+        // Only attempt refresh if we have an access token (implies user was authenticated)
+        // This prevents refresh attempts when user was never logged in
+        if (!token) {
+          authService.clearAuth();
+          router.navigate(['/login']);
+          return throwError(() => error);
+        }
+
         // Attempt token rotation using cookie-based refresh
         return authService.refresh().pipe(
           switchMap((res) => {
@@ -36,6 +51,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             return next(retryReq);
           }),
           catchError((refreshError) => {
+            // Refresh failed - clear auth and redirect
             authService.clearAuth();
             router.navigate(['/login']);
             return throwError(() => refreshError);
