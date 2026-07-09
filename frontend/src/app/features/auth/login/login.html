@@ -1,0 +1,64 @@
+<div class="min-h-screen flex items-center justify-center bg-base-200 px-4">
+  <div class="card w-full max-w-md bg-base-100 border border-base-300 shadow-xl">
+    <div class="card-body p-8">
+      <div class="text-center mb-6">
+        <h1 class="text-3xl font-extrabold tracking-tight mb-2 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Ascendra</h1>
+        <p class="text-sm text-base-content/60">Sign in to manage your career pipeline</p>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-error mb-4 shadow-sm py-3 text-sm">
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-4">
+        <div class="form-control">
+          <label class="label pb-1">
+            <span class="label-text font-medium text-base-content/80">Email address</span>
+          </label>
+          <input
+            type="email"
+            placeholder="you@example.com"
+            formControlName="email"
+            class="input input-bordered w-full focus:input-primary transition-colors"
+            [class.input-error]="loginForm.get('email')?.touched && loginForm.get('email')?.invalid"
+          />
+          <div *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid" class="text-xs text-error mt-1 pl-1">
+            Please enter a valid email address.
+          </div>
+        </div>
+
+        <div class="form-control">
+          <label class="label pb-1">
+            <span class="label-text font-medium text-base-content/80">Password</span>
+          </label>
+          <input
+            type="password"
+            placeholder="••••••••"
+            formControlName="password"
+            class="input input-bordered w-full focus:input-primary transition-colors"
+            [class.input-error]="loginForm.get('password')?.touched && loginForm.get('password')?.invalid"
+          />
+          <div *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid" class="text-xs text-error mt-1 pl-1">
+            Password is required.
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary w-full mt-6"
+          [disabled]="isLoading"
+        >
+          <span *ngIf="isLoading" class="loading loading-spinner loading-sm"></span>
+          {{ isLoading ? 'Signing in...' : 'Sign In' }}
+        </button>
+      </form>
+
+      <div class="divider my-6 text-xs text-base-content/40">OR</div>
+
+      <div class="text-center text-sm text-base-content/60">
+        Don't have an account?
+        <a routerLink="/register" class="link link-primary font-medium hover:underline pl-1">Create an account</a>
+      </div>
+    </div>
+  </div>
+</div>

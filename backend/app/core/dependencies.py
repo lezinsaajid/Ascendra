@@ -4,16 +4,38 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.schemas.user import UserResponse
 from app.services.auth_service import AuthError, AuthService
+from app.services.storage_service import StorageService
+from app.services.resume_service import ResumeService
+from app.services.application_service import ApplicationService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
     return AuthService(db)
+
+
+def get_storage_service() -> StorageService:
+    return StorageService(settings.upload_dir)
+
+
+def get_resume_service(
+    db: Session = Depends(get_db),
+    storage_service: StorageService = Depends(get_storage_service),
+) -> ResumeService:
+    return ResumeService(db, storage_service)
+
+
+def get_application_service(
+    db: Session = Depends(get_db),
+    resume_service: ResumeService = Depends(get_resume_service),
+) -> ApplicationService:
+    return ApplicationService(db, resume_service)
 
 
 def get_current_user_id(

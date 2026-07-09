@@ -1,0 +1,5 @@
+.kanban-column {
+  &.cdk-drop-list-dragging {
+    background: hsl(var(--b2));
+  }
+}

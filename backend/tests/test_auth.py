@@ -99,3 +99,21 @@ def test_refresh_with_invalid_cookie(client):
     client.cookies.set(settings.refresh_token_cookie_name, "invalid-token")
     response = client.post("/api/v1/auth/refresh")
     assert response.status_code == 401
+
+
+def test_logout_success(client, registered_user):
+    login_response = client.post(
+        "/api/v1/auth/login",
+        json={"email": registered_user["email"], "password": registered_user["password"]},
+    )
+    refresh_cookie = login_response.cookies.get(settings.refresh_token_cookie_name)
+    assert refresh_cookie
+
+    client.cookies.set(settings.refresh_token_cookie_name, refresh_cookie)
+    logout_response = client.post("/api/v1/auth/logout")
+    assert logout_response.status_code == 204
+
+    # Try to refresh with the old cookie - should fail since it was revoked
+    refresh_response = client.post("/api/v1/auth/refresh")
+    assert refresh_response.status_code == 401
+

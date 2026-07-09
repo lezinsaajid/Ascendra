@@ -77,3 +77,23 @@ def refresh(
 @router.get("/me", response_model=UserResponse)
 def me(current_user: UserResponse = Depends(get_current_user)) -> UserResponse:
     return current_user
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(
+    response: Response,
+    auth_service: AuthService = Depends(get_auth_service),
+    refresh_token: str | None = Cookie(default=None, alias=settings.refresh_token_cookie_name),
+) -> None:
+    if refresh_token:
+        try:
+            auth_service.logout(refresh_token)
+        except Exception:
+            pass
+    response.delete_cookie(
+        key=settings.refresh_token_cookie_name,
+        path=settings.refresh_token_cookie_path,
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
+    )
+

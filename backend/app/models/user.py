@@ -11,6 +11,8 @@ from app.db.session import Base
 
 if TYPE_CHECKING:
     from app.models.refresh_token import RefreshToken
+    from app.models.resume import Resume
+    from app.models.application import Application
 
 
 class User(Base):
@@ -35,3 +37,17 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+
+    resumes: Mapped[list["Resume"]] = relationship(
+        "Resume",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+    applications: Mapped[list["Application"]] = relationship(
+        "Application",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+

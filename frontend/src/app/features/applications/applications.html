@@ -1,4 +1,233 @@
-<div class="space-y-2">
-  <h1 class="text-2xl font-semibold">Applications</h1>
-  <p class="text-base-content/70">List view with search, filters, and tags. Built in Milestone 6–8.</p>
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-base-300">
+    <div>
+      <h1 class="text-3xl font-extrabold tracking-tight">Applications</h1>
+      <p class="text-sm text-base-content/60">{{ totalCount() }} total applications tracked</p>
+    </div>
+    <button (click)="openCreate()" class="btn btn-primary btn-sm gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      New Application
+    </button>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage()" class="alert alert-error py-3 text-sm">
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap gap-3">
+    <input
+      type="text"
+      placeholder="Search company, title..."
+      [(ngModel)]="searchQuery"
+      (input)="loadApplications()"
+      class="input input-bordered input-sm w-56 focus:input-primary"
+    />
+    <select [(ngModel)]="statusFilter" (change)="loadApplications()" class="select select-bordered select-sm focus:select-primary">
+      <option value="">All Statuses</option>
+      @for (s of statusOptions; track s) {
+        <option [value]="s">{{ formatLabel(s) }}</option>
+      }
+    </select>
+    <select [(ngModel)]="priorityFilter" (change)="loadApplications()" class="select select-bordered select-sm">
+      <option value="">All Priorities</option>
+      @for (p of priorityOptions; track p) {
+        <option [value]="p">{{ formatLabel(p) }}</option>
+      }
+    </select>
+    <select [(ngModel)]="sourceFilter" (change)="loadApplications()" class="select select-bordered select-sm">
+      <option value="">All Sources</option>
+      @for (src of sourceOptions; track src) {
+        <option [value]="src">{{ formatLabel(src) }}</option>
+      }
+    </select>
+  </div>
+
+  <!-- Table Card -->
+  <div class="card bg-base-100 border border-base-300 shadow-sm overflow-hidden">
+    <!-- Loading -->
+    <div *ngIf="isLoading()" class="flex justify-center items-center p-16 gap-3">
+      <span class="loading loading-spinner loading-md"></span>
+      <span class="text-base-content/60 text-sm">Loading applications...</span>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading() && applications().length === 0" class="flex flex-col items-center justify-center p-16 text-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-base-content/25 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+      <h3 class="font-semibold text-lg mb-1">No applications yet</h3>
+      <p class="text-base-content/50 text-sm mb-4">Add your first job application to get started.</p>
+      <button (click)="openCreate()" class="btn btn-primary btn-sm">Add Application</button>
+    </div>
+
+    <!-- Data Table -->
+    <div *ngIf="!isLoading() && applications().length > 0" class="overflow-x-auto">
+      <table class="table w-full">
+        <thead>
+          <tr class="border-b border-base-300 text-xs uppercase tracking-wider">
+            <th class="bg-transparent font-semibold">Company / Role</th>
+            <th class="bg-transparent font-semibold">Status</th>
+            <th class="bg-transparent font-semibold">Priority</th>
+            <th class="bg-transparent font-semibold hidden md:table-cell">Source</th>
+            <th class="bg-transparent font-semibold hidden lg:table-cell">Tags</th>
+            <th class="bg-transparent font-semibold hidden lg:table-cell">Updated</th>
+            <th class="bg-transparent font-semibold text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (app of applications(); track app.id) {
+            <tr class="hover:bg-base-200/40 border-b border-base-200 transition-colors">
+              <td class="align-middle">
+                <div class="font-semibold text-sm">{{ app.company }}</div>
+                <div class="text-xs text-base-content/60 truncate max-w-xs">{{ app.title }}</div>
+              </td>
+              <td class="align-middle">
+                <span class="badge badge-sm {{ getStatusBadge(app.status) }} font-semibold">
+                  {{ formatLabel(app.status) }}
+                </span>
+              </td>
+              <td class="align-middle">
+                <span class="text-xs font-medium capitalize text-base-content/70">{{ app.priority }}</span>
+              </td>
+              <td class="align-middle hidden md:table-cell">
+                <span class="text-xs text-base-content/60">{{ formatLabel(app.source) }}</span>
+              </td>
+              <td class="align-middle hidden lg:table-cell">
+                <div class="flex flex-wrap gap-1">
+                  @for (t of app.tags.slice(0, 3); track t.tag) {
+                    <span class="badge badge-outline badge-xs">{{ t.tag }}</span>
+                  }
+                  @if (app.tags.length > 3) {
+                    <span class="badge badge-ghost badge-xs">+{{ app.tags.length - 3 }}</span>
+                  }
+                </div>
+              </td>
+              <td class="align-middle hidden lg:table-cell text-xs text-base-content/60">
+                {{ app.updated_at | date:'MMM d, y' }}
+              </td>
+              <td class="align-middle text-right">
+                <div class="flex justify-end gap-1">
+                  <button (click)="openEdit(app)" class="btn btn-xs btn-square btn-ghost tooltip" data-tip="Edit">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </button>
+                  <button (click)="deleteApplication(app.id, app.company)" class="btn btn-xs btn-square btn-ghost text-error tooltip" data-tip="Archive">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div *ngIf="showModal" class="modal modal-open">
+  <div class="modal-box max-w-2xl">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-bold text-lg">{{ isEditing ? 'Edit Application' : 'New Application' }}</h3>
+      <button (click)="showModal = false" class="btn btn-sm btn-circle btn-ghost">✕</button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="form-control sm:col-span-2">
+        <label class="label pb-1"><span class="label-text font-medium">Company *</span></label>
+        <input type="text" [(ngModel)]="form.company" placeholder="Google" class="input input-bordered input-sm focus:input-primary w-full" />
+      </div>
+
+      <div class="form-control sm:col-span-2">
+        <label class="label pb-1"><span class="label-text font-medium">Job Title *</span></label>
+        <input type="text" [(ngModel)]="form.title" placeholder="Software Engineer" class="input input-bordered input-sm focus:input-primary w-full" />
+      </div>
+
+      <div class="form-control">
+        <label class="label pb-1"><span class="label-text font-medium">Status</span></label>
+        <select [(ngModel)]="form.status" class="select select-bordered select-sm w-full">
+          @for (s of statusOptions; track s) {
+            <option [value]="s">{{ formatLabel(s) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-control">
+        <label class="label pb-1"><span class="label-text font-medium">Priority</span></label>
+        <select [(ngModel)]="form.priority" class="select select-bordered select-sm w-full">
+          @for (p of priorityOptions; track p) {
+            <option [value]="p">{{ formatLabel(p) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-control">
+        <label class="label pb-1"><span class="label-text font-medium">Source</span></label>
+        <select [(ngModel)]="form.source" class="select select-bordered select-sm w-full">
+          @for (src of sourceOptions; track src) {
+            <option [value]="src">{{ formatLabel(src) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-control">
+        <label class="label pb-1"><span class="label-text font-medium">Salary Range</span></label>
+        <input type="text" [(ngModel)]="form.salary_range" placeholder="$100k - $130k" class="input input-bordered input-sm w-full" />
+      </div>
+
+      <div class="form-control sm:col-span-2">
+        <label class="label pb-1"><span class="label-text font-medium">Job URL</span></label>
+        <input type="url" [(ngModel)]="form.url" placeholder="https://..." class="input input-bordered input-sm w-full" />
+      </div>
+
+      <div class="form-control sm:col-span-2">
+        <label class="label pb-1"><span class="label-text font-medium">Notes</span></label>
+        <textarea [(ngModel)]="form.notes" rows="3" placeholder="Additional notes..." class="textarea textarea-bordered text-sm w-full resize-none"></textarea>
+      </div>
+
+      <!-- Tag input -->
+      <div class="form-control sm:col-span-2">
+        <label class="label pb-1"><span class="label-text font-medium">Tags</span></label>
+        <div class="flex gap-2 mb-2">
+          <input
+            type="text"
+            [(ngModel)]="tagInput"
+            (keydown)="onTagKeydown($event)"
+            placeholder="Add tag (Enter to add)"
+            class="input input-bordered input-sm flex-1"
+          />
+          <button type="button" (click)="addTag()" class="btn btn-sm btn-square btn-primary btn-outline">+</button>
+        </div>
+        <div class="flex flex-wrap gap-1">
+          @for (t of form.tags; track t) {
+            <span class="badge badge-neutral gap-1">
+              {{ t }}
+              <button type="button" (click)="removeTag(t)" class="text-xs leading-none">✕</button>
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-action mt-6">
+      <button (click)="showModal = false" class="btn btn-sm btn-ghost">Cancel</button>
+      <button
+        (click)="saveApplication()"
+        [disabled]="isSaving || !form.company.trim() || !form.title.trim()"
+        class="btn btn-sm btn-primary"
+      >
+        <span *ngIf="isSaving" class="loading loading-spinner loading-xs"></span>
+        {{ isEditing ? 'Save Changes' : 'Create Application' }}
+      </button>
+    </div>
+  </div>
+  <div class="modal-backdrop" (click)="showModal = false"></div>
 </div>

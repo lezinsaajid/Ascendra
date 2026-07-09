@@ -5,11 +5,27 @@ import { ApplicationsPage } from './features/applications/applications';
 import { InsightsPage } from './features/insights/insights';
 import { KanbanPage } from './features/kanban/kanban';
 import { ResumesPage } from './features/resumes/resumes';
+import { LoginPage } from './features/auth/login/login';
+import { RegisterPage } from './features/auth/register/register';
+import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
+    path: 'login',
+    component: LoginPage,
+    canActivate: [guestGuard],
+    title: 'Login · Jobseeker',
+  },
+  {
+    path: 'register',
+    component: RegisterPage,
+    canActivate: [guestGuard],
+    title: 'Register · Jobseeker',
+  },
+  {
     path: '',
     component: AppShell,
+    canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'kanban' },
       { path: 'kanban', component: KanbanPage, title: 'Kanban · Jobseeker' },

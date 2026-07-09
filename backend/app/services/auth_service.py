@@ -93,3 +93,8 @@ class AuthService:
         if user is None:
             raise AuthError("User not found")
         return UserResponse.model_validate(user)
+
+    def logout(self, refresh_token: str) -> None:
+        stored_token = self.refresh_tokens.get_valid_by_hash(hash_refresh_token(refresh_token))
+        if stored_token is not None:
+            self.refresh_tokens.revoke(stored_token)

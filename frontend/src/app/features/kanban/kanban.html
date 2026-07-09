@@ -1,9 +1,73 @@
-<div class="space-y-2">
-  <h1 class="text-2xl font-semibold">Kanban</h1>
-  <p class="text-base-content/70">
-    Your home board — drag-and-drop job applications by status. Built in Milestone 7.
-  </p>
-  <div class="alert alert-info mt-4 max-w-xl">
-    <span>M0 scaffolding only. Auth and applications come in later milestones.</span>
+<div class="h-full">
+  <div class="pb-4 border-b border-base-300 mb-6">
+    <h1 class="text-3xl font-extrabold tracking-tight">Kanban Board</h1>
+    <p class="text-sm text-base-content/60">Drag cards between stages to update application status</p>
+  </div>
+
+  <div *ngIf="errorMessage()" class="alert alert-error mb-4 py-3 text-sm">
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <div *ngIf="isLoading()" class="flex justify-center items-center py-20 gap-3">
+    <span class="loading loading-spinner loading-lg"></span>
+    <span class="text-base-content/60">Loading board...</span>
+  </div>
+
+  <div *ngIf="!isLoading()" class="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4">
+    @for (col of columns; track col.key) {
+      <div class="flex-shrink-0 w-64">
+        <!-- Column Header -->
+        <div class="card bg-base-100 border border-base-300 border-t-4 {{ col.colorClass }} shadow-sm mb-3">
+          <div class="card-body py-3 px-4 flex-row justify-between items-center">
+            <h3 class="font-semibold text-sm">{{ col.label }}</h3>
+            <span class="badge badge-neutral badge-sm">{{ getColumnCount(col.key) }}</span>
+          </div>
+        </div>
+
+        <!-- Drop Zone -->
+        <div
+          cdkDropList
+          [cdkDropListData]="boards[col.key]"
+          [id]="col.key"
+          [cdkDropListConnectedTo]="columnIds"
+          (cdkDropListDropped)="onCardDrop($event, col.key)"
+          class="kanban-column flex flex-col gap-2 min-h-48 p-1 rounded-lg transition-colors"
+        >
+          @for (app of boards[col.key]; track app.id) {
+            <div
+              cdkDrag
+              class="card bg-base-100 border border-base-300 shadow-sm cursor-grab hover:shadow-md active:shadow-lg active:opacity-80 transition-all"
+            >
+              <!-- Drag placeholder -->
+              <div *cdkDragPlaceholder class="h-24 bg-base-200 rounded-xl border-2 border-dashed border-base-300 opacity-60"></div>
+
+              <div class="card-body p-3">
+                <div class="flex justify-between items-start gap-2 mb-1">
+                  <div class="font-semibold text-sm leading-tight line-clamp-1">{{ app.company }}</div>
+                  <div class="w-2 h-2 rounded-full mt-1 flex-shrink-0 {{ getPriorityDot(app.priority) }}" [title]="app.priority + ' priority'"></div>
+                </div>
+                <div class="text-xs text-base-content/60 line-clamp-2 mb-2">{{ app.title }}</div>
+                @if (app.tags.length > 0) {
+                  <div class="flex flex-wrap gap-1">
+                    @for (t of app.tags.slice(0, 2); track t.tag) {
+                      <span class="badge badge-outline badge-xs text-[9px]">{{ t.tag }}</span>
+                    }
+                    @if (app.tags.length > 2) {
+                      <span class="badge badge-ghost badge-xs text-[9px]">+{{ app.tags.length - 2 }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (boards[col.key].length === 0) {
+            <div class="flex items-center justify-center h-20 rounded-lg border-2 border-dashed border-base-300 text-base-content/30 text-xs">
+              Drop here
+            </div>
+          }
+        </div>
+      </div>
+    }
   </div>
 </div>

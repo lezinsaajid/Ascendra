@@ -1,6 +1,147 @@
-<div class="space-y-2">
-  <h1 class="text-2xl font-semibold">Insights</h1>
-  <p class="text-base-content/70">
-    Response rate, rejection analytics, and weekly trends. Built in Milestone 9.
-  </p>
+<div class="space-y-6">
+  <div class="pb-4 border-b border-base-300">
+    <h1 class="text-3xl font-extrabold tracking-tight">Insights</h1>
+    <p class="text-sm text-base-content/60">Analytics and trends across your job applications</p>
+  </div>
+
+  <div *ngIf="errorMessage()" class="alert alert-error py-3 text-sm">
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <div *ngIf="isLoading()" class="flex justify-center items-center py-20 gap-3">
+    <span class="loading loading-spinner loading-lg"></span>
+    <span class="text-base-content/60">Loading insights...</span>
+  </div>
+
+  <ng-container *ngIf="!isLoading() && stats()">
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      <!-- Total -->
+      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
+        <div class="stat-figure text-primary">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+        <div class="stat-title text-xs">Total Applications</div>
+        <div class="stat-value text-primary">{{ stats()!.total }}</div>
+        <div class="stat-desc">{{ stats()!.companies_count }} companies</div>
+      </div>
+
+      <!-- Active -->
+      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
+        <div class="stat-figure text-info">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="stat-title text-xs">Active</div>
+        <div class="stat-value text-info">{{ stats()!.active }}</div>
+        <div class="stat-desc">In pipeline</div>
+      </div>
+
+      <!-- Response Rate -->
+      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
+        <div class="stat-figure text-secondary">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+        <div class="stat-title text-xs">Response Rate</div>
+        <div class="stat-value text-secondary">{{ stats()!.response_rate }}%</div>
+        <div class="stat-desc">Applications with responses</div>
+      </div>
+
+      <!-- This Week -->
+      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
+        <div class="stat-figure text-warning">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="stat-title text-xs">This Week</div>
+        <div class="stat-value text-warning">{{ stats()!.this_week }}</div>
+        <div class="stat-desc">New applications</div>
+      </div>
+
+      <!-- Offers -->
+      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
+        <div class="stat-figure text-success">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="stat-title text-xs">Offers</div>
+        <div class="stat-value text-success">{{ stats()!.offers }}</div>
+        <div class="stat-desc">Congratulations!</div>
+      </div>
+
+      <!-- Rejections -->
+      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
+        <div class="stat-figure text-error">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="stat-title text-xs">Rejections</div>
+        <div class="stat-value text-error">{{ stats()!.rejections }}</div>
+        <div class="stat-desc">Keep going!</div>
+      </div>
+    </div>
+
+    <!-- Breakdown Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Status Breakdown -->
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body">
+          <h2 class="card-title text-base font-semibold mb-4">Status Breakdown</h2>
+          @if (getStatusEntries().length === 0) {
+            <p class="text-sm text-base-content/50 text-center py-6">No data yet</p>
+          }
+          <div class="space-y-3">
+            @for (entry of getStatusEntries(); track entry.key) {
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="font-medium">{{ formatLabel(entry.key) }}</span>
+                  <span class="text-base-content/60">{{ entry.value }}</span>
+                </div>
+                <div class="h-2 rounded-full bg-base-300 overflow-hidden">
+                  <div
+                    class="h-full bg-primary rounded-full transition-all duration-500"
+                    [style.width]="getBarWidth(entry.value, getMaxStatusValue())"
+                  ></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Source Breakdown -->
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body">
+          <h2 class="card-title text-base font-semibold mb-4">Application Sources</h2>
+          @if (getSourceEntries().length === 0) {
+            <p class="text-sm text-base-content/50 text-center py-6">No data yet</p>
+          }
+          <div class="space-y-3">
+            @for (entry of getSourceEntries(); track entry.key) {
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="font-medium">{{ formatLabel(entry.key) }}</span>
+                  <span class="text-base-content/60">{{ entry.value }}</span>
+                </div>
+                <div class="h-2 rounded-full bg-base-300 overflow-hidden">
+                  <div
+                    class="h-full bg-secondary rounded-full transition-all duration-500"
+                    [style.width]="getBarWidth(entry.value, getMaxSourceValue())"
+                  ></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
 </div>
