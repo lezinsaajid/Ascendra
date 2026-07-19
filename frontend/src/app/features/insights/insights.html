@@ -1,91 +1,69 @@
-<div class="space-y-6">
-  <div class="pb-4 border-b border-base-300">
-    <h1 class="text-3xl font-extrabold tracking-tight">Insights</h1>
-    <p class="text-sm text-base-content/60">Analytics and trends across your job applications</p>
+<div class="min-h-full">
+  <div class="pb-4 border-b border-base-300 mb-6">
+    <div>
+      <h1 class="text-3xl font-extrabold tracking-tight">Analytics</h1>
+      <p class="text-sm text-base-content/60">Measure and improve your job search strategy</p>
+    </div>
   </div>
 
-  <div *ngIf="errorMessage()" class="alert alert-error py-3 text-sm">
+  <div *ngIf="errorMessage()" class="alert alert-error py-3 text-sm mb-6">
     <span>{{ errorMessage() }}</span>
   </div>
 
   <div *ngIf="isLoading()" class="flex justify-center items-center py-20 gap-3">
     <span class="loading loading-spinner loading-lg"></span>
-    <span class="text-base-content/60">Loading insights...</span>
+    <span class="text-base-content/60">Loading analytics...</span>
   </div>
 
   <ng-container *ngIf="!isLoading() && stats()">
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-      <!-- Total -->
-      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
-        <div class="stat-figure text-primary">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
+    <!-- Performance Metrics -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-4 text-center">
+          <div class="text-3xl font-bold text-primary mb-1">{{ stats()!.total }}</div>
+          <div class="text-xs text-base-content/60">Total Applications</div>
         </div>
-        <div class="stat-title text-xs">Total Applications</div>
-        <div class="stat-value text-primary">{{ stats()!.total }}</div>
-        <div class="stat-desc">{{ stats()!.companies_count }} companies</div>
       </div>
-
-      <!-- Active -->
-      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
-        <div class="stat-figure text-info">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-4 text-center">
+          <div class="text-3xl font-bold text-info mb-1">{{ stats()!.response_rate }}%</div>
+          <div class="text-xs text-base-content/60">Response Rate</div>
         </div>
-        <div class="stat-title text-xs">Active</div>
-        <div class="stat-value text-info">{{ stats()!.active }}</div>
-        <div class="stat-desc">In pipeline</div>
       </div>
-
-      <!-- Response Rate -->
-      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
-        <div class="stat-figure text-secondary">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-4 text-center">
+          <div class="text-3xl font-bold text-success mb-1">{{ stats()!.offers }}</div>
+          <div class="text-xs text-base-content/60">Offers</div>
         </div>
-        <div class="stat-title text-xs">Response Rate</div>
-        <div class="stat-value text-secondary">{{ stats()!.response_rate }}%</div>
-        <div class="stat-desc">Applications with responses</div>
       </div>
-
-      <!-- This Week -->
-      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
-        <div class="stat-figure text-warning">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-4 text-center">
+          <div class="text-3xl font-bold text-warning mb-1">{{ stats()!.this_week }}</div>
+          <div class="text-xs text-base-content/60">This Week</div>
         </div>
-        <div class="stat-title text-xs">This Week</div>
-        <div class="stat-value text-warning">{{ stats()!.this_week }}</div>
-        <div class="stat-desc">New applications</div>
       </div>
+    </div>
 
-      <!-- Offers -->
-      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
-        <div class="stat-figure text-success">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+    <!-- Insights & Recommendations -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm mb-6">
+      <div class="card-body p-6">
+        <h2 class="card-title text-lg font-semibold mb-4">Insights & Recommendations</h2>
+        @if (recommendations().length === 0) {
+          <p class="text-sm text-base-content/50 text-center py-4">No recommendations available yet</p>
+        }
+        <div class="space-y-3">
+          @for (rec of recommendations(); track rec.title) {
+            <div class="alert {{ getRecommendationClass(rec.type) }} py-4">
+              <div class="flex items-start gap-3">
+                <span class="text-xl">{{ getRecommendationIcon(rec.type) }}</span>
+                <div>
+                  <div class="font-semibold text-sm">{{ rec.title }}</div>
+                  <div class="text-xs opacity-80">{{ rec.description }}</div>
+                </div>
+              </div>
+            </div>
+          }
         </div>
-        <div class="stat-title text-xs">Offers</div>
-        <div class="stat-value text-success">{{ stats()!.offers }}</div>
-        <div class="stat-desc">Congratulations!</div>
-      </div>
-
-      <!-- Rejections -->
-      <div class="stat card bg-base-100 border border-base-300 shadow-sm">
-        <div class="stat-figure text-error">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-        <div class="stat-title text-xs">Rejections</div>
-        <div class="stat-value text-error">{{ stats()!.rejections }}</div>
-        <div class="stat-desc">Keep going!</div>
       </div>
     </div>
 
@@ -93,8 +71,8 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Status Breakdown -->
       <div class="card bg-base-100 border border-base-300 shadow-sm">
-        <div class="card-body">
-          <h2 class="card-title text-base font-semibold mb-4">Status Breakdown</h2>
+        <div class="card-body p-6">
+          <h2 class="card-title text-lg font-semibold mb-4">Application Funnel</h2>
           @if (getStatusEntries().length === 0) {
             <p class="text-sm text-base-content/50 text-center py-6">No data yet</p>
           }
@@ -105,7 +83,7 @@
                   <span class="font-medium">{{ formatLabel(entry.key) }}</span>
                   <span class="text-base-content/60">{{ entry.value }}</span>
                 </div>
-                <div class="h-2 rounded-full bg-base-300 overflow-hidden">
+                <div class="h-3 rounded-full bg-base-300 overflow-hidden">
                   <div
                     class="h-full bg-primary rounded-full transition-all duration-500"
                     [style.width]="getBarWidth(entry.value, getMaxStatusValue())"
@@ -119,8 +97,8 @@
 
       <!-- Source Breakdown -->
       <div class="card bg-base-100 border border-base-300 shadow-sm">
-        <div class="card-body">
-          <h2 class="card-title text-base font-semibold mb-4">Application Sources</h2>
+        <div class="card-body p-6">
+          <h2 class="card-title text-lg font-semibold mb-4">Application Sources</h2>
           @if (getSourceEntries().length === 0) {
             <p class="text-sm text-base-content/50 text-center py-6">No data yet</p>
           }
@@ -131,7 +109,7 @@
                   <span class="font-medium">{{ formatLabel(entry.key) }}</span>
                   <span class="text-base-content/60">{{ entry.value }}</span>
                 </div>
-                <div class="h-2 rounded-full bg-base-300 overflow-hidden">
+                <div class="h-3 rounded-full bg-base-300 overflow-hidden">
                   <div
                     class="h-full bg-secondary rounded-full transition-all duration-500"
                     [style.width]="getBarWidth(entry.value, getMaxSourceValue())"
@@ -140,6 +118,28 @@
               </div>
             }
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-4">
+          <div class="text-sm text-base-content/60 mb-1">Active in Pipeline</div>
+          <div class="text-2xl font-bold text-info">{{ stats()!.active }}</div>
+        </div>
+      </div>
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-4">
+          <div class="text-sm text-base-content/60 mb-1">Companies Applied</div>
+          <div class="text-2xl font-bold text-primary">{{ stats()!.companies_count }}</div>
+        </div>
+      </div>
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-4">
+          <div class="text-sm text-base-content/60 mb-1">Rejections</div>
+          <div class="text-2xl font-bold text-error">{{ stats()!.rejections }}</div>
         </div>
       </div>
     </div>

@@ -1,0 +1,329 @@
+<div class="min-h-full">
+  <div class="pb-4 border-b border-base-300 mb-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight">Career Profile</h1>
+        <p class="text-sm text-base-content/60">Manage your professional information for AI-powered recommendations</p>
+      </div>
+      <div class="flex gap-2">
+        <button
+          (click)="saveProfile()"
+          [disabled]="isSaving()"
+          class="btn btn-primary btn-sm"
+        >
+          @if (isSaving()) {
+            <span class="loading loading-spinner loading-xs"></span>
+          }
+          Save Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage()" class="alert alert-success mb-6 py-3 text-sm">
+    <span>{{ successMessage() }}</span>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage()" class="alert alert-error mb-6 py-3 text-sm">
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="flex justify-center items-center py-20 gap-3">
+    <span class="loading loading-spinner loading-lg"></span>
+    <span class="text-base-content/60">Loading profile...</span>
+  </div>
+
+  <form *ngIf="!isLoading()" [formGroup]="profileForm" class="space-y-6">
+    <!-- Personal Details -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <h2 class="card-title text-lg font-semibold mb-4">Personal Details</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Full Name *</span>
+            </label>
+            <input type="text" formControlName="fullName" class="input input-bordered" placeholder="Alex Johnson" />
+          </div>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Email *</span>
+            </label>
+            <input type="email" formControlName="email" class="input input-bordered" placeholder="alex@example.com" />
+          </div>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Phone</span>
+            </label>
+            <input type="tel" formControlName="phone" class="input input-bordered" placeholder="(555) 123-4567" />
+          </div>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Location *</span>
+            </label>
+            <input type="text" formControlName="location" class="input input-bordered" placeholder="San Francisco, CA" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Career Preferences -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <h2 class="card-title text-lg font-semibold mb-4">Career Preferences</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Target Roles</span>
+            </label>
+            <input type="text" formControlName="targetRoles" class="input input-bordered" placeholder="Frontend Engineer, Full Stack Developer" />
+            <label class="label">
+              <span class="label-text-alt text-base-content/50">Comma-separated</span>
+            </label>
+          </div>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Preferred Locations</span>
+            </label>
+            <input type="text" formControlName="preferredLocations" class="input input-bordered" placeholder="Remote, San Francisco, New York" />
+            <label class="label">
+              <span class="label-text-alt text-base-content/50">Comma-separated</span>
+            </label>
+          </div>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Salary Range (Min)</span>
+            </label>
+            <input type="number" formControlName="salaryMin" class="input input-bordered" placeholder="180" />
+            <label class="label">
+              <span class="label-text-alt text-base-content/50">In thousands (e.g., 180 for $180k)</span>
+            </label>
+          </div>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Salary Range (Max)</span>
+            </label>
+            <input type="number" formControlName="salaryMax" class="input input-bordered" placeholder="220" />
+            <label class="label">
+              <span class="label-text-alt text-base-content/50">In thousands (e.g., 220 for $220k)</span>
+            </label>
+          </div>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Years of Experience</span>
+            </label>
+            <input type="number" formControlName="yearsOfExperience" class="input input-bordered" placeholder="5" min="0" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <h2 class="card-title text-lg font-semibold mb-4">Skills</h2>
+        <div class="space-y-4">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Technical Skills</span>
+            </label>
+            <textarea formControlName="technicalSkills" class="textarea textarea-bordered h-20" placeholder="React, TypeScript, Node.js, Python, AWS, Docker"></textarea>
+            <label class="label">
+              <span class="label-text-alt text-base-content/50">Comma-separated</span>
+            </label>
+          </div>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Soft Skills</span>
+            </label>
+            <textarea formControlName="softSkills" class="textarea textarea-bordered h-20" placeholder="Communication, Leadership, Problem Solving, Team Collaboration"></textarea>
+            <label class="label">
+              <span class="label-text-alt text-base-content/50">Comma-separated</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portfolio -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <h2 class="card-title text-lg font-semibold mb-4">Portfolio & Links</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">LinkedIn</span>
+            </label>
+            <input type="url" formControlName="linkedIn" class="input input-bordered" placeholder="https://linkedin.com/in/alex" />
+          </div>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">GitHub</span>
+            </label>
+            <input type="url" formControlName="github" class="input input-bordered" placeholder="https://github.com/alex" />
+          </div>
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Portfolio Website</span>
+            </label>
+            <input type="url" formControlName="portfolio" class="input input-bordered" placeholder="https://alex.dev" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="card-title text-lg font-semibold">Education</h2>
+          <button (click)="addEducation()" class="btn btn-sm btn-ghost">
+            <span class="text-lg mr-1">+</span> Add Education
+          </button>
+        </div>
+        
+        @if (education().length === 0) {
+          <div class="text-center py-8 text-base-content/40">
+            <p class="text-sm">No education added yet</p>
+          </div>
+        }
+        
+        <div class="space-y-4">
+          @for (edu of education(); track $index) {
+            <div class="border border-base-300 rounded-lg p-4">
+              @if (editingEducation() === $index) {
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <input class="input input-sm input-bordered" placeholder="Institution" [(ngModel)]="edu.institution" />
+                  <input class="input input-sm input-bordered" placeholder="Degree" [(ngModel)]="edu.degree" />
+                  <input class="input input-sm input-bordered" placeholder="Field of Study" [(ngModel)]="edu.field" />
+                  <input class="input input-sm input-bordered" placeholder="Start Year" [(ngModel)]="edu.startYear" />
+                  <input class="input input-sm input-bordered" placeholder="End Year" [(ngModel)]="edu.endYear" />
+                </div>
+                <div class="flex gap-2 mt-3">
+                  <button (click)="saveEducation($index)" class="btn btn-sm btn-success">Save</button>
+                  <button (click)="editingEducation.set(null)" class="btn btn-sm btn-ghost">Cancel</button>
+                </div>
+              } @else {
+                <div class="flex justify-between items-start">
+                  <div>
+                    <div class="font-semibold">{{ edu.institution }}</div>
+                    <div class="text-sm text-base-content/70">{{ edu.degree }} in {{ edu.field }}</div>
+                    <div class="text-xs text-base-content/50">{{ edu.startYear }} - {{ edu.endYear }}</div>
+                  </div>
+                  <div class="flex gap-1">
+                    <button (click)="editingEducation.set($index)" class="btn btn-xs btn-ghost">Edit</button>
+                    <button (click)="removeEducation($index)" class="btn btn-xs btn-ghost text-error">Remove</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Work Experience -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="card-title text-lg font-semibold">Work Experience</h2>
+          <button (click)="addExperience()" class="btn btn-sm btn-ghost">
+            <span class="text-lg mr-1">+</span> Add Experience
+          </button>
+        </div>
+        
+        @if (workExperience().length === 0) {
+          <div class="text-center py-8 text-base-content/40">
+            <p class="text-sm">No work experience added yet</p>
+          </div>
+        }
+        
+        <div class="space-y-4">
+          @for (exp of workExperience(); track $index) {
+            <div class="border border-base-300 rounded-lg p-4">
+              @if (editingExperience() === $index) {
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <input class="input input-sm input-bordered" placeholder="Company" [(ngModel)]="exp.company" />
+                  <input class="input input-sm input-bordered" placeholder="Role" [(ngModel)]="exp.role" />
+                  <input class="input input-sm input-bordered" placeholder="Start Date" [(ngModel)]="exp.startDate" />
+                  <input class="input input-sm input-bordered" placeholder="End Date" [(ngModel)]="exp.endDate" />
+                  <label class="label cursor-pointer">
+                    <span class="label-text">Current Position</span>
+                    <input type="checkbox" class="checkbox checkbox-sm" [(ngModel)]="exp.current" />
+                  </label>
+                </div>
+                <div class="flex gap-2 mt-3">
+                  <button (click)="saveExperience($index)" class="btn btn-sm btn-success">Save</button>
+                  <button (click)="editingExperience.set(null)" class="btn btn-sm btn-ghost">Cancel</button>
+                </div>
+              } @else {
+                <div class="flex justify-between items-start">
+                  <div>
+                    <div class="font-semibold">{{ exp.role }}</div>
+                    <div class="text-sm text-base-content/70">{{ exp.company }}</div>
+                    <div class="text-xs text-base-content/50">{{ exp.startDate }} - {{ exp.current ? 'Present' : exp.endDate }}</div>
+                  </div>
+                  <div class="flex gap-1">
+                    <button (click)="editingExperience.set($index)" class="btn btn-xs btn-ghost">Edit</button>
+                    <button (click)="removeExperience($index)" class="btn btn-xs btn-ghost text-error">Remove</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Certifications -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="card-title text-lg font-semibold">Certifications</h2>
+          <button (click)="addCertification()" class="btn btn-sm btn-ghost">
+            <span class="text-lg mr-1">+</span> Add Certification
+          </button>
+        </div>
+        
+        @if (certifications().length === 0) {
+          <div class="text-center py-8 text-base-content/40">
+            <p class="text-sm">No certifications added yet</p>
+          </div>
+        }
+        
+        <div class="space-y-4">
+          @for (cert of certifications(); track $index) {
+            <div class="border border-base-300 rounded-lg p-4">
+              @if (editingCertification() === $index) {
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <input class="input input-sm input-bordered" placeholder="Certification Name" [(ngModel)]="cert.name" />
+                  <input class="input input-sm input-bordered" placeholder="Issuer" [(ngModel)]="cert.issuer" />
+                  <input class="input input-sm input-bordered" placeholder="Date" [(ngModel)]="cert.date" />
+                </div>
+                <div class="flex gap-2 mt-3">
+                  <button (click)="saveCertification($index)" class="btn btn-sm btn-success">Save</button>
+                  <button (click)="editingCertification.set(null)" class="btn btn-sm btn-ghost">Cancel</button>
+                </div>
+              } @else {
+                <div class="flex justify-between items-start">
+                  <div>
+                    <div class="font-semibold">{{ cert.name }}</div>
+                    <div class="text-sm text-base-content/70">{{ cert.issuer }}</div>
+                    <div class="text-xs text-base-content/50">{{ cert.date }}</div>
+                  </div>
+                  <div class="flex gap-1">
+                    <button (click)="editingCertification.set($index)" class="btn btn-xs btn-ghost">Edit</button>
+                    <button (click)="removeCertification($index)" class="btn btn-xs btn-ghost text-error">Remove</button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

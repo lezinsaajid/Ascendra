@@ -1,0 +1,23 @@
+// Profile specific styles
+// Most styling is handled by TailwindCSS + DaisyUI
+
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+// Form styling improvements
+.input:focus,
+.textarea:focus {
+  border-color: hsl(var(--p));
+  outline: none;
+}
+
+// Smooth transitions for interactive elements
+.btn {
+  transition: all 0.2s ease;
+}

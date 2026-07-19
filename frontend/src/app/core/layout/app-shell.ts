@@ -16,10 +16,11 @@ export class AppShell {
   readonly currentUser = this.authService.currentUser;
 
   readonly navItems = [
-    { label: 'Kanban', path: '/kanban' },
-    { label: 'Applications', path: '/applications' },
-    { label: 'Insights', path: '/insights' },
+    { label: 'Dashboard', path: '/dashboard' },
+    { label: 'Pipeline', path: '/pipeline' },
+    { label: 'Analytics', path: '/analytics' },
     { label: 'Resumes', path: '/resumes' },
+    { label: 'Profile', path: '/profile' },
   ];
 
   logout(): void {

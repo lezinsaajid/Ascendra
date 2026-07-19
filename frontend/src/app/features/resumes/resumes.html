@@ -1,159 +1,213 @@
-<div class="space-y-6">
+<div class="min-h-full">
   <!-- Header -->
-  <div class="flex items-center justify-between pb-4 border-b border-base-300">
-    <div>
-      <h1 class="text-3xl font-extrabold tracking-tight">Resume Vault</h1>
-      <p class="text-sm text-base-content/60">Upload and manage resumes to link to your applications</p>
+  <div class="pb-4 border-b border-base-300 mb-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight">Resume Vault</h1>
+        <p class="text-sm text-base-content/60">Manage resume versions and track performance</p>
+      </div>
+      <div class="flex gap-2">
+        <button
+          (click)="fileInput.click()"
+          class="btn btn-primary btn-sm"
+        >
+          <span class="text-lg mr-1">+</span> Upload Resume
+        </button>
+        <input
+          type="file"
+          #fileInput
+          (change)="onFileSelected($event)"
+          accept=".pdf,.docx"
+          class="hidden"
+        />
+      </div>
     </div>
   </div>
 
   <!-- Error Alerts -->
-  <div *ngIf="errorMessage()" class="alert alert-error shadow-sm py-3 text-sm">
+  <div *ngIf="errorMessage()" class="alert alert-error shadow-sm py-3 text-sm mb-6">
     <span>{{ errorMessage() }}</span>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <!-- Upload Zone -->
-    <div class="card bg-base-100 border border-base-300 shadow-sm lg:col-span-1">
-      <div class="card-body">
-        <h2 class="card-title text-base font-semibold mb-2">Upload Resume</h2>
-        
-        <div
-          (dragover)="onDragOver($event)"
-          (drop)="onDrop($event)"
-          class="flex flex-col items-center justify-center border-2 border-dashed border-base-300 hover:border-primary rounded-xl p-8 cursor-pointer transition-colors bg-base-200/50 hover:bg-base-200"
-          (click)="fileInput.click()"
-        >
-          <input
-            type="file"
-            #fileInput
-            (change)="onFileSelected($event)"
-            accept=".pdf,.docx"
-            class="hidden"
-          />
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-base-content/40 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-          </svg>
-          <p class="text-sm font-medium text-center">Drag and drop file here</p>
-          <p class="text-xs text-base-content/50 text-center mt-1">or click to browse</p>
-          <span class="badge badge-neutral mt-4 text-[10px]">PDF, DOCX (Max 5MB)</span>
-        </div>
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="flex justify-center items-center py-20 gap-3">
+    <span class="loading loading-spinner loading-lg"></span>
+    <span class="text-base-content/60">Loading resumes...</span>
+  </div>
 
-        <div *ngIf="isUploading()" class="flex items-center justify-center gap-2 mt-4 text-sm text-primary">
-          <span class="loading loading-spinner loading-xs"></span>
-          <span>Uploading file...</span>
-        </div>
+  <!-- Empty State -->
+  <div *ngIf="!isLoading() && resumes().length === 0" class="card bg-base-100 border border-base-300 shadow-sm">
+    <div class="card-body py-16">
+      <div class="text-center">
+        <div class="text-6xl mb-4">📄</div>
+        <h3 class="text-lg font-semibold mb-2">No resumes uploaded</h3>
+        <p class="text-sm text-base-content/60 mb-6">Upload your first resume to start tracking applications</p>
+        <button
+          (click)="fileInput.click()"
+          class="btn btn-primary"
+        >
+          <span class="text-lg mr-2">+</span> Upload Resume
+        </button>
       </div>
     </div>
+  </div>
 
-    <!-- Resume List -->
-    <div class="card bg-base-100 border border-base-300 shadow-sm lg:col-span-2">
-      <div class="card-body p-0">
-        <div class="px-6 py-4 border-b border-base-300 flex justify-between items-center">
-          <h2 class="card-title text-base font-semibold">Your Resumes</h2>
-          <span class="badge badge-neutral">{{ resumes().length }} files</span>
+  <!-- Resume Grid -->
+  <div *ngIf="!isLoading() && resumes().length > 0" class="space-y-6">
+    <!-- Default Resume Section -->
+    @if (hasDefaultResume()) {
+      <div class="mb-6">
+        <h2 class="text-sm font-semibold text-base-content/60 mb-3 uppercase tracking-wider">Default Resume</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          @for (resume of defaultResumes(); track resume.id) {
+            <div class="card bg-base-100 border-2 border-primary shadow-md">
+              <div class="card-body p-5">
+                <div class="flex items-start justify-between mb-3">
+                  <div class="flex items-center gap-3">
+                    <div class="text-3xl">{{ getFileIcon(resume.filename) }}</div>
+                    <div>
+                      <div class="font-semibold text-sm">{{ resume.filename }}</div>
+                      <div class="badge badge-primary badge-xs mt-1">⭐ Default</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="space-y-2 mb-4">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-base-content/60">Last updated</span>
+                    <span class="text-base-content/80">{{ getTimeAgo(resume.updated_at) }}</span>
+                  </div>
+                  <div class="flex justify-between text-xs">
+                    <span class="text-base-content/60">Used in applications</span>
+                    <span class="text-base-content/80">{{ resume.applicationCount || 0 }}</span>
+                  </div>
+                  <div class="flex justify-between text-xs">
+                    <span class="text-base-content/60">Response rate</span>
+                    <span class="text-base-content/80">{{ resume.responseRate || 0 }}%</span>
+                  </div>
+                </div>
+
+                <div class="flex gap-2">
+                  <button
+                    (click)="downloadResume(resume.id, resume.filename)"
+                    class="btn btn-sm btn-ghost flex-1"
+                  >
+                    Download
+                  </button>
+                  <button
+                    (click)="startRename(resume)"
+                    class="btn btn-sm btn-ghost btn-square"
+                  >
+                    ✏️
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
         </div>
+      </div>
+    }
 
-        <!-- Loading State -->
-        <div *ngIf="isLoading()" class="p-6 flex flex-col justify-center items-center gap-2">
-          <span class="loading loading-spinner loading-md"></span>
-          <span class="text-sm text-base-content/60">Fetching resumes...</span>
-        </div>
-
-        <!-- Empty State -->
-        <div *ngIf="!isLoading() && resumes().length === 0" class="p-12 text-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-base-content/30 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <h3 class="text-base font-semibold">No resumes uploaded</h3>
-          <p class="text-sm text-base-content/50 mt-1">Upload a PDF or DOCX file to get started.</p>
-        </div>
-
-        <!-- Table -->
-        <div *ngIf="!isLoading() && resumes().length > 0" class="overflow-x-auto">
-          <table class="table w-full">
-            <thead>
-              <tr class="border-b border-base-300">
-                <th class="bg-transparent font-semibold">File Name</th>
-                <th class="bg-transparent font-semibold">Size</th>
-                <th class="bg-transparent font-semibold">Uploaded</th>
-                <th class="bg-transparent font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (resume of resumes(); track resume.id) {
-                <tr class="hover:bg-base-200/40 border-b border-base-200 transition-colors">
-                  <td class="align-middle">
+    <!-- All Resumes Section -->
+    <div>
+      <h2 class="text-sm font-semibold text-base-content/60 mb-3 uppercase tracking-wider">All Versions</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        @for (resume of otherResumes(); track resume.id) {
+          <div class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-md transition-shadow">
+            <div class="card-body p-5">
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="text-3xl">{{ getFileIcon(resume.filename) }}</div>
+                  <div class="flex-1 min-w-0">
                     @if (editingId === resume.id) {
                       <div class="flex items-center gap-1">
                         <input
                           type="text"
                           [(ngModel)]="editName"
-                          class="input input-sm input-bordered focus:input-primary w-full max-w-xs"
+                          class="input input-sm input-bordered focus:input-primary w-full"
                           (keyup.enter)="saveRename(resume.id)"
                         />
                         <button (click)="saveRename(resume.id)" class="btn btn-sm btn-square btn-success btn-ghost">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                          </svg>
+                          ✓
                         </button>
                         <button (click)="cancelRename()" class="btn btn-sm btn-square btn-error btn-ghost">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                          </svg>
+                          ✕
                         </button>
                       </div>
                     } @else {
-                      <div class="flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                        </svg>
-                        <span class="font-medium truncate max-w-xs block">{{ resume.filename }}</span>
-                      </div>
+                      <div class="font-semibold text-sm truncate">{{ resume.filename }}</div>
                     }
-                  </td>
-                  <td class="align-middle text-xs text-base-content/70">
-                    {{ formatBytes(resume.size_bytes) }}
-                  </td>
-                  <td class="align-middle text-xs text-base-content/70">
-                    {{ resume.created_at | date:'MMM d, y, h:mm a' }}
-                  </td>
-                  <td class="align-middle text-right">
-                    <div class="flex justify-end gap-1">
-                      <button
-                        (click)="downloadResume(resume.id, resume.filename)"
-                        class="btn btn-xs btn-square btn-ghost tooltip"
-                        data-tip="Download"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                      </button>
-                      <button
-                        (click)="startRename(resume)"
-                        class="btn btn-xs btn-square btn-ghost tooltip"
-                        data-tip="Rename"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                        </svg>
-                      </button>
-                      <button
-                        (click)="deleteResume(resume.id)"
-                        class="btn btn-xs btn-square btn-ghost text-error tooltip"
-                        data-tip="Delete"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="space-y-2 mb-4">
+                <div class="flex justify-between text-xs">
+                  <span class="text-base-content/60">Size</span>
+                  <span class="text-base-content/80">{{ formatBytes(resume.size_bytes) }}</span>
+                </div>
+                <div class="flex justify-between text-xs">
+                  <span class="text-base-content/60">Last updated</span>
+                  <span class="text-base-content/80">{{ getTimeAgo(resume.updated_at) }}</span>
+                </div>
+                @if (resume.applicationCount !== undefined) {
+                  <div class="flex justify-between text-xs">
+                    <span class="text-base-content/60">Used in applications</span>
+                    <span class="text-base-content/80">{{ resume.applicationCount }}</span>
+                  </div>
+                }
+                @if (resume.responseRate !== undefined && resume.responseRate > 0) {
+                  <div class="flex justify-between text-xs">
+                    <span class="text-base-content/60">Response rate</span>
+                    <span class="text-base-content/80">{{ resume.responseRate }}%</span>
+                  </div>
+                }
+              </div>
+
+              <div class="flex gap-2">
+                <button
+                  (click)="downloadResume(resume.id, resume.filename)"
+                  class="btn btn-sm btn-ghost flex-1"
+                >
+                  Download
+                </button>
+                <button
+                  (click)="setAsDefault(resume.id)"
+                  class="btn btn-sm btn-ghost btn-square"
+                  title="Set as default"
+                >
+                  ⭐
+                </button>
+                @if (editingId !== resume.id) {
+                  <button
+                    (click)="startRename(resume)"
+                    class="btn btn-sm btn-ghost btn-square"
+                    title="Rename"
+                  >
+                    ✏️
+                  </button>
+                }
+                <button
+                  (click)="deleteResume(resume.id)"
+                  class="btn btn-sm btn-ghost btn-square text-error"
+                  title="Delete"
+                >
+                  🗑️
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Progress Overlay -->
+  <div *ngIf="isUploading()" class="fixed inset-0 bg-base-900/50 flex items-center justify-center z-50">
+    <div class="card bg-base-100 p-8 shadow-xl">
+      <div class="flex flex-col items-center gap-4">
+        <span class="loading loading-spinner loading-lg text-primary"></span>
+        <p class="text-sm font-medium">Uploading resume...</p>
       </div>
     </div>
   </div>

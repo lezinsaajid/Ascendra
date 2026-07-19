@@ -1,6 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { InsightStats, InsightsService } from '../../core/services/insights.service';
+
+interface Recommendation {
+  type: 'success' | 'warning' | 'info';
+  title: string;
+  description: string;
+}
 
 @Component({
   selector: 'app-insights',
@@ -16,6 +22,66 @@ export class InsightsPage implements OnInit {
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
 
+  // Computed recommendations based on stats
+  readonly recommendations = computed(() => {
+    const data = this.stats();
+    if (!data) return [];
+
+    const recs: Recommendation[] = [];
+
+    // Response rate analysis
+    if (data.response_rate > 20) {
+      recs.push({
+        type: 'success',
+        title: 'Strong Response Rate',
+        description: `Your ${data.response_rate}% response rate is above average. Keep up the great work!`,
+      });
+    } else if (data.response_rate > 10) {
+      recs.push({
+        type: 'info',
+        title: 'Moderate Response Rate',
+        description: `Your ${data.response_rate}% response rate is decent. Consider refining your resume for target roles.`,
+      });
+    } else {
+      recs.push({
+        type: 'warning',
+        title: 'Low Response Rate',
+        description: `Your ${data.response_rate}% response rate needs improvement. Focus on quality over quantity.`,
+      });
+    }
+
+    // Activity analysis
+    if (data.this_week < 5) {
+      recs.push({
+        type: 'warning',
+        title: 'Increase Application Activity',
+        description: `You've only applied to ${data.this_week} roles this week. Aim for 5-10 quality applications.`,
+      });
+    }
+
+    // Offer analysis
+    if (data.offers > 0) {
+      recs.push({
+        type: 'success',
+        title: 'Great Progress!',
+        description: `You have ${data.offers} offer(s)! Review and negotiate terms that align with your goals.`,
+      });
+    }
+
+    // Source analysis (TODO: Enhance when backend provides more detailed data)
+    const sourceEntries = Object.entries(data.source_breakdown);
+    if (sourceEntries.length > 0) {
+      const topSource = sourceEntries.sort((a, b) => b[1] - a[1])[0];
+      recs.push({
+        type: 'info',
+        title: 'Top Performing Source',
+        description: `${this.formatLabel(topSource[0])} is your best channel with ${topSource[1]} applications. Focus your efforts here.`,
+      });
+    }
+
+    return recs;
+  });
+
   ngOnInit(): void {
     this.insightsService.getStats().subscribe({
       next: (data) => {
@@ -23,7 +89,7 @@ export class InsightsPage implements OnInit {
         this.isLoading.set(false);
       },
       error: (err) => {
-        this.errorMessage.set(err.error?.detail || 'Failed to load insights');
+        this.errorMessage.set(err.error?.detail || 'Failed to load analytics');
         this.isLoading.set(false);
       },
     });
@@ -55,5 +121,21 @@ export class InsightsPage implements OnInit {
   getMaxSourceValue(): number {
     const vals = Object.values(this.stats()?.source_breakdown ?? {});
     return vals.length > 0 ? Math.max(...vals) : 1;
+  }
+
+  getRecommendationClass(type: 'success' | 'warning' | 'info'): string {
+    switch (type) {
+      case 'success': return 'alert-success';
+      case 'warning': return 'alert-warning';
+      case 'info': return 'alert-info';
+    }
+  }
+
+  getRecommendationIcon(type: 'success' | 'warning' | 'info'): string {
+    switch (type) {
+      case 'success': return '✓';
+      case 'warning': return '⚠';
+      case 'info': return 'ℹ';
+    }
   }
 }

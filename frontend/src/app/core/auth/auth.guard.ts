@@ -25,13 +25,13 @@ export const guestGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   if (authService.isAuthenticated) {
-    router.navigate(['/kanban']);
+    router.navigate(['/dashboard']);
     return false;
   }
 
   return authService.refresh().pipe(
     map(() => {
-      router.navigate(['/kanban']);
+      router.navigate(['/dashboard']);
       return false;
     }),
     catchError(() => {

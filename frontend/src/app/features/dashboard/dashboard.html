@@ -1,0 +1,206 @@
+<div class="min-h-full">
+  <!-- Welcome Section -->
+  <div class="mb-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight mb-1">Welcome, {{ userName() }}</h1>
+        <p class="text-base-content/60">Here's your job search status for today</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="badge badge-lg badge-primary font-semibold">
+          Health Score: {{ healthScore() }}/100
+        </div>
+        @if (healthScoreTrend() !== 0) {
+          <div class="flex items-center gap-1 text-sm {{ healthScoreTrend() > 0 ? 'text-success' : 'text-error' }}">
+            <span>{{ healthScoreTrend() > 0 ? '↑' : '↓' }}</span>
+            <span>{{ abs(healthScoreTrend()) }} from last week</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage()" class="alert alert-error mb-6 py-3 text-sm">
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <div *ngIf="isLoading()" class="flex justify-center items-center py-20 gap-3">
+    <span class="loading loading-spinner loading-lg"></span>
+    <span class="text-base-content/60">Loading dashboard...</span>
+  </div>
+
+  <div *ngIf="!isLoading()" class="space-y-6">
+    <!-- Top Row: Priorities and Interviews -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Today's Priorities -->
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="card-title text-lg font-semibold">Today's Priorities</h2>
+            <span class="badge badge-ghost badge-sm">{{ priorities().length }} items</span>
+          </div>
+          
+          @if (priorities().length === 0) {
+            <div class="text-center py-8 text-base-content/40">
+              <div class="text-4xl mb-2">🎉</div>
+              <p class="text-sm">No urgent priorities</p>
+            </div>
+          } @else {
+            <div class="space-y-3">
+              @for (priority of priorities(); track priority.title) {
+                <div class="flex items-start gap-3 p-3 rounded-lg bg-base-200/50 hover:bg-base-200 transition-colors">
+                  <div class="text-2xl">{{ getPriorityIcon(priority.type) }}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="font-medium text-sm truncate">{{ priority.title }}</span>
+                      <span class="badge badge-xs {{ getUrgencyClass(priority.urgency) }}">{{ priority.urgency }}</span>
+                    </div>
+                    <p class="text-xs text-base-content/60 truncate">{{ priority.description }}</p>
+                  </div>
+                  @if (priority.application) {
+                    <a [routerLink]="'/applications/' + priority.application.id" class="btn btn-ghost btn-xs btn-circle">
+                      →
+                    </a>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Upcoming Interviews -->
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="card-title text-lg font-semibold">Upcoming Interviews</h2>
+            <span class="badge badge-ghost badge-sm">{{ interviews().length }} scheduled</span>
+          </div>
+          
+          @if (interviews().length === 0) {
+            <div class="text-center py-8 text-base-content/40">
+              <div class="text-4xl mb-2">📅</div>
+              <p class="text-sm">No upcoming interviews</p>
+            </div>
+          } @else {
+            <div class="space-y-3">
+              @for (interview of interviews(); track interview.id) {
+                <div class="flex items-start gap-3 p-3 rounded-lg bg-base-200/50 hover:bg-base-200 transition-colors">
+                  <div class="text-2xl">💼</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="font-medium text-sm mb-1">{{ interview.company }}</div>
+                    <div class="text-xs text-base-content/60 mb-1">{{ interview.role }}</div>
+                    <div class="flex items-center gap-2 text-xs">
+                      <span class="badge badge-ghost badge-xs">{{ interview.date }}</span>
+                      <span class="badge badge-ghost badge-xs">{{ interview.time }}</span>
+                      <span class="badge badge-primary badge-xs">{{ interview.type }}</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-ghost btn-xs">Prepare</button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Second Row: Health Metrics and Progress Summary -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Job Search Health -->
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-6">
+          <h2 class="card-title text-lg font-semibold mb-4">Job Search Health</h2>
+          <div class="grid grid-cols-3 gap-4">
+            @for (metric of healthMetrics(); track metric.label) {
+              <div class="text-center p-4 rounded-lg bg-base-200/50">
+                <div class="text-2xl font-bold mb-1">{{ metric.value }}</div>
+                <div class="text-xs text-base-content/60 mb-2">{{ metric.label }}</div>
+                @if (metric.trend !== 0) {
+                  <div class="text-xs {{ getTrendClass(metric.trendDirection) }}">
+                    {{ getTrendIcon(metric.trendDirection) }} {{ abs(metric.trend) }}% vs last month
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Summary -->
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-6">
+          <h2 class="card-title text-lg font-semibold mb-4">Progress Summary</h2>
+          <div class="grid grid-cols-4 gap-4">
+            <div class="text-center">
+              <div class="text-3xl font-bold text-primary mb-1">{{ totalApplications() }}</div>
+              <div class="text-xs text-base-content/60">Applied</div>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-info mb-1">{{ interviewCount() }}</div>
+              <div class="text-xs text-base-content/60">Interviews</div>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-success mb-1">{{ offerCount() }}</div>
+              <div class="text-xs text-base-content/60">Offers</div>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-error mb-1">{{ rejectedCount() }}</div>
+              <div class="text-xs text-base-content/60">Rejected</div>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-base-300">
+            <div class="text-xs text-base-content/60">
+              <span class="font-medium">This month:</span> +23 applications • +4 interviews
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Third Row: Recent Activity -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="card-title text-lg font-semibold">Recent Activity</h2>
+          <a routerLink="/pipeline" class="btn btn-ghost btn-sm">View all</a>
+        </div>
+        
+        @if (recentActivity().length === 0) {
+          <div class="text-center py-8 text-base-content/40">
+            <p class="text-sm">No recent activity</p>
+          </div>
+        } @else {
+          <div class="space-y-3">
+            @for (activity of recentActivity(); track activity.title) {
+              <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-base-200/50 transition-colors">
+                <div class="w-2 h-2 rounded-full bg-primary"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="font-medium text-sm">{{ activity.title }}</div>
+                  <div class="text-xs text-base-content/60 truncate">{{ activity.description }}</div>
+                </div>
+                <div class="text-xs text-base-content/40">{{ activity.time }}</div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="flex flex-wrap gap-3">
+      <a routerLink="/applications" class="btn btn-primary">
+        <span class="text-lg mr-2">+</span> New Application
+      </a>
+      <a routerLink="/pipeline" class="btn btn-ghost">
+        <span class="text-lg mr-2">📋</span> View Pipeline
+      </a>
+      <a routerLink="/resumes" class="btn btn-ghost">
+        <span class="text-lg mr-2">📄</span> Manage Resumes
+      </a>
+      <a routerLink="/analytics" class="btn btn-ghost">
+        <span class="text-lg mr-2">📊</span> View Analytics
+      </a>
+    </div>
+  </div>
+</div>

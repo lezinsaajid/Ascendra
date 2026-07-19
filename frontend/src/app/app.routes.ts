@@ -8,6 +8,8 @@ import { ResumesPage } from './features/resumes/resumes';
 import { ActivityPage } from './features/activity/activity';
 import { LoginPage } from './features/auth/login/login';
 import { RegisterPage } from './features/auth/register/register';
+import { DashboardPage } from './features/dashboard/dashboard';
+import { ProfilePage } from './features/profile/profile';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
@@ -28,13 +30,15 @@ export const routes: Routes = [
     component: AppShell,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'kanban' },
-      { path: 'kanban', component: KanbanPage, title: 'Kanban · Jobseeker' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'dashboard', component: DashboardPage, title: 'Dashboard · Jobseeker' },
+      { path: 'pipeline', component: KanbanPage, title: 'Pipeline · Jobseeker' },
       { path: 'applications', component: ApplicationsPage, title: 'Applications · Jobseeker' },
       { path: 'applications/:id/activity', component: ActivityPage, title: 'Activity · Jobseeker' },
-      { path: 'insights', component: InsightsPage, title: 'Insights · Jobseeker' },
+      { path: 'analytics', component: InsightsPage, title: 'Analytics · Jobseeker' },
       { path: 'resumes', component: ResumesPage, title: 'Resumes · Jobseeker' },
+      { path: 'profile', component: ProfilePage, title: 'Profile · Jobseeker' },
     ],
   },
-  { path: '**', redirectTo: 'kanban' },
+  { path: '**', redirectTo: 'dashboard' },
 ];

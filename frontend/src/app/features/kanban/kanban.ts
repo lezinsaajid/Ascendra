@@ -4,13 +4,13 @@ import { CdkDragDrop, DragDropModule, moveItemInArray, transferArrayItem } from 
 import { ApplicationResponse, ApplicationService } from '../../core/services/application.service';
 
 const COLUMNS = [
-  { key: 'wishlist',    label: 'Wishlist',    colorClass: 'border-t-neutral'   },
-  { key: 'applied',    label: 'Applied',     colorClass: 'border-t-info'      },
-  { key: 'assessment', label: 'Assessment',  colorClass: 'border-t-warning'   },
-  { key: 'interview',  label: 'Interview',   colorClass: 'border-t-primary'   },
-  { key: 'hr_round',   label: 'HR Round',    colorClass: 'border-t-secondary' },
-  { key: 'offer',      label: 'Offer',       colorClass: 'border-t-success'   },
-  { key: 'rejected',   label: 'Rejected',    colorClass: 'border-t-error'     },
+  { key: 'wishlist',    label: 'Wishlist',    colorClass: 'border-t-neutral',   description: 'Save interesting roles' },
+  { key: 'applied',    label: 'Applied',     colorClass: 'border-t-info',      description: 'Applications submitted' },
+  { key: 'assessment', label: 'Assessment',  colorClass: 'border-t-warning',   description: 'Tests & assignments' },
+  { key: 'interview',  label: 'Interview',   colorClass: 'border-t-primary',   description: 'Technical interviews' },
+  { key: 'hr_round',   label: 'HR Round',    colorClass: 'border-t-secondary', description: 'Culture fit discussions' },
+  { key: 'offer',      label: 'Offer',       colorClass: 'border-t-success',   description: 'Offers received' },
+  { key: 'rejected',   label: 'Rejected',    colorClass: 'border-t-error',     description: 'Not moving forward' },
 ];
 
 const PRIORITY_DOT: Record<string, string> = {
@@ -99,5 +99,17 @@ export class KanbanPage implements OnInit {
 
   getColumnCount(key: string): number {
     return this.boards[key]?.length ?? 0;
+  }
+
+  getDaysAgo(dateString: string): string {
+    const date = new Date(dateString);
+    const now = new Date();
+    const days = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (days === 0) return 'today';
+    if (days === 1) return 'yesterday';
+    if (days < 7) return `${days} days ago`;
+    if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
+    return `${Math.floor(days / 30)} months ago`;
   }
 }

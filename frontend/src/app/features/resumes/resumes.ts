@@ -1,7 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ResumeResponse, ResumeService } from '../../core/services/resume.service';
+
+interface ResumeWithMetrics extends ResumeResponse {
+  // TODO: Add these fields when backend supports them
+  isDefault?: boolean;
+  labels?: string[];
+  applicationCount?: number;
+  responseRate?: number;
+  interviewRate?: number;
+  lastUsed?: string;
+}
 
 @Component({
   selector: 'app-resumes',
@@ -13,10 +23,15 @@ import { ResumeResponse, ResumeService } from '../../core/services/resume.servic
 export class ResumesPage implements OnInit {
   private readonly resumeService = inject(ResumeService);
 
-  readonly resumes = signal<ResumeResponse[]>([]);
+  readonly resumes = signal<ResumeWithMetrics[]>([]);
   readonly isLoading = signal(false);
   readonly isUploading = signal(false);
   readonly errorMessage = signal('');
+
+  // Computed properties for template
+  readonly defaultResumes = computed(() => this.resumes().filter(r => r.isDefault));
+  readonly otherResumes = computed(() => this.resumes().filter(r => !r.isDefault));
+  readonly hasDefaultResume = computed(() => this.resumes().some(r => r.isDefault));
 
   // Rename state
   editingId: string | null = null;
@@ -31,7 +46,16 @@ export class ResumesPage implements OnInit {
     this.errorMessage.set('');
     this.resumeService.listResumes().subscribe({
       next: (data) => {
-        this.resumes.set(data);
+        // TODO: Enhance with metrics when backend supports it
+        this.resumes.set(data.map(resume => ({
+          ...resume,
+          isDefault: false, // TODO: Get from backend
+          labels: [], // TODO: Get from backend
+          applicationCount: 0, // TODO: Calculate from applications
+          responseRate: 0, // TODO: Calculate from applications
+          interviewRate: 0, // TODO: Calculate from applications
+          lastUsed: resume.created_at, // TODO: Get from backend
+        })));
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -64,7 +88,15 @@ export class ResumesPage implements OnInit {
     this.errorMessage.set('');
     this.resumeService.uploadResume(file).subscribe({
       next: (newResume) => {
-        this.resumes.update((list) => [newResume, ...list]);
+        this.resumes.update((list) => [{
+          ...newResume,
+          isDefault: false,
+          labels: [],
+          applicationCount: 0,
+          responseRate: 0,
+          interviewRate: 0,
+          lastUsed: newResume.created_at,
+        }, ...list]);
         this.isUploading.set(false);
       },
       error: (err) => {
@@ -90,7 +122,12 @@ export class ResumesPage implements OnInit {
     });
   }
 
-  startRename(resume: ResumeResponse): void {
+  setAsDefault(id: string): void {
+    // TODO: Implement when backend supports default resume
+    this.errorMessage.set('Setting default resume - TODO: Backend API needed');
+  }
+
+  startRename(resume: ResumeWithMetrics): void {
     this.editingId = resume.id;
     // Strip extension for user-friendly name editing
     const dotIdx = resume.filename.lastIndexOf('.');
@@ -105,7 +142,7 @@ export class ResumesPage implements OnInit {
     this.resumeService.renameResume(id, this.editName).subscribe({
       next: (updated) => {
         this.resumes.update((list) =>
-          list.map((r) => (r.id === id ? updated : r))
+          list.map((r) => (r.id === id ? { ...r, ...updated } : r))
         );
         this.cancelRename();
       },
@@ -141,5 +178,27 @@ export class ResumesPage implements OnInit {
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  getTimeAgo(dateString: string): string {
+    const date = new Date(dateString);
+    const now = new Date();
+    const days = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (days === 0) return 'today';
+    if (days === 1) return 'yesterday';
+    if (days < 7) return `${days} days ago`;
+    if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
+    return `${Math.floor(days / 30)} months ago`;
+  }
+
+  getFileIcon(filename: string): string {
+    const ext = filename.split('.').pop()?.toLowerCase();
+    switch (ext) {
+      case 'pdf': return '📄';
+      case 'docx':
+      case 'doc': return '📝';
+      default: return '📎';
+    }
   }
 }
