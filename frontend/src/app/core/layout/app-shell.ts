@@ -21,6 +21,7 @@ export class AppShell {
     { label: 'Analytics', path: '/analytics' },
     { label: 'Resumes', path: '/resumes' },
     { label: 'Profile', path: '/profile' },
+    { label: 'Settings', path: '/settings' },
   ];
 
   logout(): void {

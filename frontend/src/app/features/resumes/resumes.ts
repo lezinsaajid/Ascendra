@@ -37,6 +37,14 @@ export class ResumesPage implements OnInit {
   editingId: string | null = null;
   editName = '';
 
+  // Preview state
+  readonly previewingId = signal<string | null>(null);
+  previewUrl: string | null = null;
+
+  // Label editing state
+  editingLabelsId: string | null = null;
+  newLabel: string = '';
+
   ngOnInit(): void {
     this.loadResumes();
   }
@@ -200,5 +208,70 @@ export class ResumesPage implements OnInit {
       case 'doc': return '📝';
       default: return '📎';
     }
+  }
+
+  previewResume(id: string): void {
+    // TODO: Implement proper preview when backend supports it
+    // For now, download the file
+    const resume = this.resumes().find(r => r.id === id);
+    if (resume) {
+      this.downloadResume(id, resume.filename);
+    }
+  }
+
+  closePreview(): void {
+    this.previewingId.set(null);
+    if (this.previewUrl) {
+      window.URL.revokeObjectURL(this.previewUrl);
+      this.previewUrl = null;
+    }
+  }
+
+  startEditingLabels(id: string): void {
+    this.editingLabelsId = id;
+    this.newLabel = '';
+  }
+
+  addLabel(id: string): void {
+    if (!this.newLabel.trim()) return;
+
+    this.resumes.update(list =>
+      list.map(r => {
+        if (r.id === id) {
+          const updatedLabels = [...(r.labels || []), this.newLabel.trim()];
+          return { ...r, labels: updatedLabels };
+        }
+        return r;
+      })
+    );
+
+    // TODO: Save to backend when API supports labels
+    this.newLabel = '';
+  }
+
+  removeLabel(resumeId: string, label: string): void {
+    this.resumes.update(list =>
+      list.map(r => {
+        if (r.id === resumeId) {
+          const updatedLabels = (r.labels || []).filter(l => l !== label);
+          return { ...r, labels: updatedLabels };
+        }
+        return r;
+      })
+    );
+
+    // TODO: Save to backend when API supports labels
+  }
+
+  stopEditingLabels(): void {
+    this.editingLabelsId = null;
+    this.newLabel = '';
+  }
+
+  getVersionLabel(resume: ResumeWithMetrics): string {
+    // TODO: Implement proper version tracking when backend supports it
+    const labels = resume.labels || [];
+    if (labels.length === 0) return 'v1.0';
+    return labels[0] || 'v1.0';
   }
 }

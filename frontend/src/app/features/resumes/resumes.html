@@ -65,13 +65,23 @@
                 <div class="flex items-start justify-between mb-3">
                   <div class="flex items-center gap-3">
                     <div class="text-3xl">{{ getFileIcon(resume.filename) }}</div>
-                    <div>
-                      <div class="font-semibold text-sm">{{ resume.filename }}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="font-semibold text-sm truncate">{{ resume.filename }}</div>
                       <div class="badge badge-primary badge-xs mt-1">⭐ Default</div>
+                      <div class="badge badge-neutral badge-xs mt-1">{{ getVersionLabel(resume) }}</div>
                     </div>
                   </div>
                 </div>
                 
+                <!-- Labels -->
+                @if (resume.labels && resume.labels.length > 0) {
+                  <div class="flex flex-wrap gap-1 mb-3">
+                    @for (label of resume.labels; track label) {
+                      <span class="badge badge-outline badge-xs">{{ label }}</span>
+                    }
+                  </div>
+                }
+
                 <div class="space-y-2 mb-4">
                   <div class="flex justify-between text-xs">
                     <span class="text-base-content/60">Last updated</span>
@@ -88,6 +98,12 @@
                 </div>
 
                 <div class="flex gap-2">
+                  <button
+                    (click)="previewResume(resume.id)"
+                    class="btn btn-sm btn-ghost flex-1"
+                  >
+                    👁 Preview
+                  </button>
                   <button
                     (click)="downloadResume(resume.id, resume.filename)"
                     class="btn btn-sm btn-ghost flex-1"
@@ -136,11 +152,45 @@
                       </div>
                     } @else {
                       <div class="font-semibold text-sm truncate">{{ resume.filename }}</div>
+                      <div class="badge badge-neutral badge-xs mt-1">{{ getVersionLabel(resume) }}</div>
                     }
                   </div>
                 </div>
               </div>
               
+              <!-- Labels -->
+              @if (editingLabelsId === resume.id) {
+                <div class="mb-3">
+                  <div class="flex gap-1 mb-2">
+                    <input
+                      type="text"
+                      [(ngModel)]="newLabel"
+                      placeholder="Add label..."
+                      class="input input-xs input-bordered flex-1"
+                      (keyup.enter)="addLabel(resume.id)"
+                    />
+                    <button (click)="addLabel(resume.id)" class="btn btn-xs btn-primary">Add</button>
+                    <button (click)="stopEditingLabels()" class="btn btn-xs btn-ghost">Done</button>
+                  </div>
+                  @if (resume.labels && resume.labels.length > 0) {
+                    <div class="flex flex-wrap gap-1">
+                      @for (label of resume.labels; track label) {
+                        <span class="badge badge-outline badge-xs flex items-center gap-1">
+                          {{ label }}
+                          <button (click)="removeLabel(resume.id, label)" class="text-error hover:text-error/80">×</button>
+                        </span>
+                      }
+                    </div>
+                  }
+                </div>
+              } @else if (resume.labels && resume.labels.length > 0) {
+                <div class="flex flex-wrap gap-1 mb-3">
+                  @for (label of resume.labels; track label) {
+                    <span class="badge badge-outline badge-xs">{{ label }}</span>
+                  }
+                </div>
+              }
+
               <div class="space-y-2 mb-4">
                 <div class="flex justify-between text-xs">
                   <span class="text-base-content/60">Size</span>
@@ -166,6 +216,12 @@
 
               <div class="flex gap-2">
                 <button
+                  (click)="previewResume(resume.id)"
+                  class="btn btn-sm btn-ghost flex-1"
+                >
+                  👁
+                </button>
+                <button
                   (click)="downloadResume(resume.id, resume.filename)"
                   class="btn btn-sm btn-ghost flex-1"
                 >
@@ -187,6 +243,13 @@
                     ✏️
                   </button>
                 }
+                <button
+                  (click)="startEditingLabels(resume.id)"
+                  class="btn btn-sm btn-ghost btn-square"
+                  title="Edit labels"
+                >
+                  🏷
+                </button>
                 <button
                   (click)="deleteResume(resume.id)"
                   class="btn btn-sm btn-ghost btn-square text-error"

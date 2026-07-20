@@ -6,6 +6,30 @@
         <p class="text-sm text-base-content/60">Track and manage your job applications</p>
       </div>
       <div class="flex gap-2">
+        <!-- View Mode Switcher -->
+        <div class="join">
+          <button
+            (click)="setViewMode('kanban')"
+            [class.btn-active]="viewMode() === 'kanban'"
+            class="btn btn-sm join-item"
+          >
+            📋
+          </button>
+          <button
+            (click)="setViewMode('list')"
+            [class.btn-active]="viewMode() === 'list'"
+            class="btn btn-sm join-item"
+          >
+            📝
+          </button>
+          <button
+            (click)="setViewMode('timeline')"
+            [class.btn-active]="viewMode() === 'timeline'"
+            class="btn btn-sm join-item"
+          >
+            📅
+          </button>
+        </div>
         <a routerLink="/applications" class="btn btn-primary btn-sm">
           <span class="text-lg mr-1">+</span> New Application
         </a>
@@ -22,7 +46,8 @@
     <span class="text-base-content/60">Loading pipeline...</span>
   </div>
 
-  <div *ngIf="!isLoading()" class="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4">
+  <!-- Kanban View -->
+  <div *ngIf="!isLoading() && viewMode() === 'kanban'" class="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4">
     @for (col of columns; track col.key) {
       <div class="flex-shrink-0 w-72">
         <!-- Column Header -->
@@ -56,13 +81,25 @@
               <div class="card-body p-4">
                 <div class="flex justify-between items-start gap-2 mb-2">
                   <div class="font-semibold text-sm leading-tight line-clamp-1">{{ app.company }}</div>
-                  <div class="w-2 h-2 rounded-full mt-1 flex-shrink-0 {{ getPriorityDot(app.priority) }}" [title]="app.priority + ' priority'"></div>
+                  <span class="badge badge-xs {{ getPriorityConfig(app.priority).badgeClass }}">{{ getPriorityConfig(app.priority).label }}</span>
                 </div>
                 <div class="text-xs text-base-content/70 line-clamp-2 mb-3 font-medium">{{ app.title }}</div>
                 
+                <!-- Next Action -->
+                <div class="text-xs text-primary mb-2 font-medium">
+                  → {{ getNextAction(app.status) }}
+                </div>
+
                 @if (app.applied_at) {
-                  <div class="text-xs text-base-content/40 mb-3">
+                  <div class="text-xs text-base-content/40 mb-2">
                     Applied {{ getDaysAgo(app.applied_at) }}
+                  </div>
+                }
+
+                <!-- Follow-up Warning -->
+                @if (getFollowUpStatus(app).needsFollowUp) {
+                  <div class="alert alert-warning py-2 px-3 mb-2">
+                    <span class="text-xs">⚠️ Follow-up needed</span>
                   </div>
                 }
 
@@ -89,5 +126,48 @@
         </div>
       </div>
     }
+  </div>
+
+  <!-- List View -->
+  <div *ngIf="!isLoading() && viewMode() === 'list'" class="space-y-3">
+    @for (app of getFilteredApplications(); track app.id) {
+      <div class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-md transition-shadow">
+        <div class="card-body p-4">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-semibold text-sm">{{ app.company }}</span>
+                <span class="badge badge-xs {{ getPriorityConfig(app.priority).badgeClass }}">{{ getPriorityConfig(app.priority).label }}</span>
+              </div>
+              <div class="text-sm text-base-content/70 mb-2">{{ app.title }}</div>
+              <div class="flex flex-wrap gap-2 text-xs text-base-content/50">
+                <span>{{ getDaysAgo(app.applied_at) }}</span>
+                <span>•</span>
+                <span class="capitalize">{{ app.status.replace('_', ' ') }}</span>
+                @if (getFollowUpStatus(app).needsFollowUp) {
+                  <span class="text-warning font-medium">• Follow-up needed</span>
+                }
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="text-xs text-primary font-medium">
+                {{ getNextAction(app.status) }}
+              </div>
+              <a [routerLink]="'/applications/' + app.id" class="btn btn-sm btn-ghost">View</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Timeline View (Placeholder) -->
+  <div *ngIf="!isLoading() && viewMode() === 'timeline'" class="card bg-base-100 border border-base-300 shadow-sm">
+    <div class="card-body py-16 text-center">
+      <div class="text-6xl mb-4">📅</div>
+      <h3 class="text-lg font-semibold mb-2">Timeline View</h3>
+      <p class="text-sm text-base-content/60 mb-4">TODO: Backend API needed for timeline visualization</p>
+      <p class="text-xs text-base-content/40">This view will show your application journey over time with key milestones and events.</p>
+    </div>
   </div>
 </div>

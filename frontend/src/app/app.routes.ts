@@ -10,6 +10,7 @@ import { LoginPage } from './features/auth/login/login';
 import { RegisterPage } from './features/auth/register/register';
 import { DashboardPage } from './features/dashboard/dashboard';
 import { ProfilePage } from './features/profile/profile';
+import { SettingsPage } from './features/settings/settings';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
@@ -38,6 +39,7 @@ export const routes: Routes = [
       { path: 'analytics', component: InsightsPage, title: 'Analytics · Jobseeker' },
       { path: 'resumes', component: ResumesPage, title: 'Resumes · Jobseeker' },
       { path: 'profile', component: ProfilePage, title: 'Profile · Jobseeker' },
+      { path: 'settings', component: SettingsPage, title: 'Settings · Jobseeker' },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

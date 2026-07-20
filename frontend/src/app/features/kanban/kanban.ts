@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CdkDragDrop, DragDropModule, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { ApplicationResponse, ApplicationService } from '../../core/services/application.service';
+
+type ViewMode = 'kanban' | 'list' | 'timeline';
 
 const COLUMNS = [
   { key: 'wishlist',    label: 'Wishlist',    colorClass: 'border-t-neutral',   description: 'Save interesting roles' },
@@ -13,16 +16,16 @@ const COLUMNS = [
   { key: 'rejected',   label: 'Rejected',    colorClass: 'border-t-error',     description: 'Not moving forward' },
 ];
 
-const PRIORITY_DOT: Record<string, string> = {
-  high: 'bg-error',
-  medium: 'bg-warning',
-  low: 'bg-success',
+const PRIORITY_CONFIG: Record<string, { class: string; label: string; badgeClass: string }> = {
+  high: { class: 'bg-error', label: 'High', badgeClass: 'badge-error' },
+  medium: { class: 'bg-warning', label: 'Medium', badgeClass: 'badge-warning' },
+  low: { class: 'bg-success', label: 'Low', badgeClass: 'badge-success' },
 };
 
 @Component({
   selector: 'app-kanban',
   standalone: true,
-  imports: [CommonModule, DragDropModule],
+  imports: [CommonModule, DragDropModule, RouterLink],
   templateUrl: './kanban.html',
   styleUrl: './kanban.scss',
 })
@@ -34,8 +37,12 @@ export class KanbanPage implements OnInit {
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
 
+  // View mode
+  readonly viewMode = signal<ViewMode>('kanban');
+
   // Map from status key to list of applications
   boards: Record<string, ApplicationResponse[]> = {};
+  readonly allApplications = signal<ApplicationResponse[]>([]);
 
   ngOnInit(): void {
     this.initBoards();
@@ -50,6 +57,7 @@ export class KanbanPage implements OnInit {
     this.isLoading.set(true);
     this.appService.listApplications({ limit: 200 }).subscribe({
       next: (res) => {
+        this.allApplications.set(res.items);
         // Reset boards
         this.initBoards();
         // Distribute apps across columns
@@ -61,10 +69,14 @@ export class KanbanPage implements OnInit {
         this.isLoading.set(false);
       },
       error: (err) => {
-        this.errorMessage.set(err.error?.detail || 'Failed to load Kanban board');
+        this.errorMessage.set(err.error?.detail || 'Failed to load pipeline');
         this.isLoading.set(false);
       },
     });
+  }
+
+  setViewMode(mode: ViewMode): void {
+    this.viewMode.set(mode);
   }
 
   onCardDrop(event: CdkDragDrop<ApplicationResponse[]>, newStatus: string): void {
@@ -93,15 +105,16 @@ export class KanbanPage implements OnInit {
     }
   }
 
-  getPriorityDot(priority: string): string {
-    return PRIORITY_DOT[priority] ?? 'bg-neutral';
+  getPriorityConfig(priority: string) {
+    return PRIORITY_CONFIG[priority] || { class: 'bg-neutral', label: 'Normal', badgeClass: 'badge-neutral' };
   }
 
   getColumnCount(key: string): number {
     return this.boards[key]?.length ?? 0;
   }
 
-  getDaysAgo(dateString: string): string {
+  getDaysAgo(dateString: string | null): string {
+    if (!dateString) return 'Not applied';
     const date = new Date(dateString);
     const now = new Date();
     const days = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
@@ -111,5 +124,43 @@ export class KanbanPage implements OnInit {
     if (days < 7) return `${days} days ago`;
     if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
     return `${Math.floor(days / 30)} months ago`;
+  }
+
+  getNextAction(status: string): string {
+    // TODO: Enhance with backend-driven next actions
+    const nextActions: Record<string, string> = {
+      wishlist: 'Apply to this role',
+      applied: 'Wait for response or follow up',
+      assessment: 'Complete assessment',
+      interview: 'Prepare for interview',
+      hr_round: 'Prepare for HR discussion',
+      offer: 'Review and negotiate',
+      rejected: 'Apply to similar roles',
+    };
+    return nextActions[status] || 'Update status';
+  }
+
+  getFollowUpStatus(app: ApplicationResponse): { needsFollowUp: boolean; daysUntil: number } {
+    if (!app.applied_at || app.status !== 'applied') {
+      return { needsFollowUp: false, daysUntil: 0 };
+    }
+    
+    const appliedDate = new Date(app.applied_at);
+    const daysSinceApplied = Math.floor((Date.now() - appliedDate.getTime()) / (1000 * 60 * 60 * 24));
+    const followUpThreshold = 7;
+    
+    return {
+      needsFollowUp: daysSinceApplied >= followUpThreshold,
+      daysUntil: followUpThreshold - daysSinceApplied,
+    };
+  }
+
+  getFilteredApplications(): ApplicationResponse[] {
+    // For list view, return all applications sorted by date
+    return this.allApplications().sort((a, b) => {
+      const dateA = a.applied_at ? new Date(a.applied_at).getTime() : 0;
+      const dateB = b.applied_at ? new Date(b.applied_at).getTime() : 0;
+      return dateB - dateA;
+    });
   }
 }

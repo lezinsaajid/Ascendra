@@ -1,0 +1,131 @@
+<div class="min-h-full">
+  <div class="pb-4 border-b border-base-300 mb-6">
+    <div>
+      <h1 class="text-3xl font-extrabold tracking-tight">Settings</h1>
+      <p class="text-sm text-base-content/60">Manage your account and preferences</p>
+    </div>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage()" class="alert alert-success mb-6 py-3 text-sm">
+    <span>{{ successMessage() }}</span>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage()" class="alert alert-error mb-6 py-3 text-sm">
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <div class="space-y-6">
+    <!-- Account Information -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <h2 class="card-title text-lg font-semibold mb-4">Account Information</h2>
+        <div class="space-y-3">
+          <div class="flex justify-between items-center py-2 border-b border-base-200">
+            <div>
+              <div class="text-sm font-medium">Email</div>
+              <div class="text-xs text-base-content/60">{{ currentUser()?.email }}</div>
+            </div>
+            <button class="btn btn-sm btn-ghost">Change</button>
+          </div>
+          <div class="flex justify-between items-center py-2">
+            <div>
+              <div class="text-sm font-medium">Password</div>
+              <div class="text-xs text-base-content/60">Last changed recently</div>
+            </div>
+            <button class="btn btn-sm btn-ghost">Change</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <h2 class="card-title text-lg font-semibold mb-4">Notifications</h2>
+        <div class="space-y-4">
+          <div class="form-control">
+            <label class="label cursor-pointer justify-start gap-4">
+              <input type="checkbox" [(ngModel)]="settings.emailNotifications" class="checkbox checkbox-sm" />
+              <div>
+                <span class="label-text font-medium">Email Notifications</span>
+                <span class="label-text-alt block text-base-content/50">Receive updates about your applications</span>
+              </div>
+            </label>
+          </div>
+          <div class="form-control">
+            <label class="label cursor-pointer justify-start gap-4">
+              <input type="checkbox" [(ngModel)]="settings.weeklyDigest" class="checkbox checkbox-sm" />
+              <div>
+                <span class="label-text font-medium">Weekly Digest</span>
+                <span class="label-text-alt block text-base-content/50">Get a weekly summary of your job search activity</span>
+              </div>
+            </label>
+          </div>
+          <div class="form-control">
+            <label class="label cursor-pointer justify-start gap-4">
+              <input type="checkbox" [(ngModel)]="settings.interviewReminders" class="checkbox checkbox-sm" />
+              <div>
+                <span class="label-text font-medium">Interview Reminders</span>
+                <span class="label-text-alt block text-base-content/50">Get notified before scheduled interviews</span>
+              </div>
+            </label>
+          </div>
+          <div class="form-control">
+            <label class="label cursor-pointer justify-start gap-4">
+              <input type="checkbox" [(ngModel)]="settings.followUpReminders" class="checkbox checkbox-sm" />
+              <div>
+                <span class="label-text font-medium">Follow-up Reminders</span>
+                <span class="label-text-alt block text-base-content/50">Get reminded to follow up on applications</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appearance -->
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <h2 class="card-title text-lg font-semibold mb-4">Appearance</h2>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text font-medium">Theme</span>
+          </label>
+          <select [(ngModel)]="settings.theme" class="select select-bordered w-full max-w-xs">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="system">System</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="card bg-base-100 border border-error/30 shadow-sm">
+      <div class="card-body p-6">
+        <h2 class="card-title text-lg font-semibold text-error mb-4">Danger Zone</h2>
+        <div class="space-y-4">
+          <div class="flex justify-between items-center py-2 border-b border-base-200">
+            <div>
+              <div class="text-sm font-medium">Delete Account</div>
+              <div class="text-xs text-base-content/50">Permanently delete your account and all data</div>
+            </div>
+            <button (click)="deleteAccount()" class="btn btn-sm btn-error">Delete Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Button -->
+    <div class="flex justify-end gap-2">
+      <button (click)="saveSettings()" [disabled]="isSaving()" class="btn btn-primary">
+        @if (isSaving()) {
+          <span class="loading loading-spinner loading-xs"></span>
+        }
+        Save Settings
+      </button>
+    </div>
+  </div>
+</div>
