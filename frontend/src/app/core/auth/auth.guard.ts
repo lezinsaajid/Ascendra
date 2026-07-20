@@ -8,11 +8,25 @@ export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   if (authService.isAuthenticated) {
+    // Check if user has completed onboarding
+    const hasCompletedOnboarding = localStorage.getItem('ascendra_onboarding_completed');
+    if (!hasCompletedOnboarding) {
+      router.navigate(['/onboarding']);
+      return false;
+    }
     return true;
   }
 
   return authService.refresh().pipe(
-    map(() => true),
+    map(() => {
+      // Check onboarding after refresh
+      const hasCompletedOnboarding = localStorage.getItem('ascendra_onboarding_completed');
+      if (!hasCompletedOnboarding) {
+        router.navigate(['/onboarding']);
+        return false;
+      }
+      return true;
+    }),
     catchError(() => {
       router.navigate(['/login']);
       return of(false);
@@ -25,13 +39,23 @@ export const guestGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   if (authService.isAuthenticated) {
-    router.navigate(['/dashboard']);
+    const hasCompletedOnboarding = localStorage.getItem('ascendra_onboarding_completed');
+    if (!hasCompletedOnboarding) {
+      router.navigate(['/onboarding']);
+    } else {
+      router.navigate(['/dashboard']);
+    }
     return false;
   }
 
   return authService.refresh().pipe(
     map(() => {
-      router.navigate(['/dashboard']);
+      const hasCompletedOnboarding = localStorage.getItem('ascendra_onboarding_completed');
+      if (!hasCompletedOnboarding) {
+        router.navigate(['/onboarding']);
+      } else {
+        router.navigate(['/dashboard']);
+      }
       return false;
     }),
     catchError(() => {

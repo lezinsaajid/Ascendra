@@ -111,19 +111,26 @@
       <div class="card bg-base-100 border border-base-300 shadow-sm">
         <div class="card-body p-6">
           <h2 class="card-title text-lg font-semibold mb-4">Job Search Health</h2>
-          <div class="grid grid-cols-3 gap-4">
-            @for (metric of healthMetrics(); track metric.label) {
-              <div class="text-center p-4 rounded-lg bg-base-200/50">
-                <div class="text-2xl font-bold mb-1">{{ metric.value }}</div>
-                <div class="text-xs text-base-content/60 mb-2">{{ metric.label }}</div>
-                @if (metric.trend !== 0) {
-                  <div class="text-xs {{ getTrendClass(metric.trendDirection) }}">
-                    {{ getTrendIcon(metric.trendDirection) }} {{ abs(metric.trend) }}% vs last month
-                  </div>
-                }
-              </div>
-            }
-          </div>
+          @if (healthMetrics().length === 0) {
+            <div class="text-center py-8 text-base-content/40">
+              <div class="text-4xl mb-2">📊</div>
+              <p class="text-sm">Add applications to see health metrics</p>
+            </div>
+          } @else {
+            <div class="grid grid-cols-3 gap-4">
+              @for (metric of healthMetrics(); track metric.label) {
+                <div class="text-center p-4 rounded-lg bg-base-200/50">
+                  <div class="text-2xl font-bold mb-1">{{ metric.value }}</div>
+                  <div class="text-xs text-base-content/60 mb-2">{{ metric.label }}</div>
+                  @if (metric.trend !== 0) {
+                    <div class="text-xs {{ getTrendClass(metric.trendDirection) }}">
+                      {{ getTrendIcon(metric.trendDirection) }} {{ abs(metric.trend) }}% vs last month
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
         </div>
       </div>
 

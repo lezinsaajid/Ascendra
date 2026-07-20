@@ -11,6 +11,7 @@ import { RegisterPage } from './features/auth/register/register';
 import { DashboardPage } from './features/dashboard/dashboard';
 import { ProfilePage } from './features/profile/profile';
 import { SettingsPage } from './features/settings/settings';
+import { OnboardingPage } from './features/onboarding/onboarding';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
@@ -32,6 +33,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'onboarding', component: OnboardingPage, title: 'Onboarding · Ascendra' },
       { path: 'dashboard', component: DashboardPage, title: 'Dashboard · Ascendra' },
       { path: 'pipeline', component: KanbanPage, title: 'Pipeline · Ascendra' },
       { path: 'applications', component: ApplicationsPage, title: 'Applications · Ascendra' },

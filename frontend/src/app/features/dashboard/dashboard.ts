@@ -90,6 +90,35 @@ export class DashboardPage implements OnInit {
     this.offerCount.set(applications.filter(app => app.status === 'offer').length);
     this.rejectedCount.set(applications.filter(app => app.status === 'rejected').length);
 
+    // Check if user has no applications (new user)
+    const isNewUser = applications.length === 0;
+
+    if (isNewUser) {
+      // Show onboarding completion message instead of priorities
+      const onboardingData = localStorage.getItem('ascendra_onboarding_data');
+      let welcomeMessage = 'Start your job search journey';
+      
+      if (onboardingData) {
+        const data = JSON.parse(onboardingData);
+        welcomeMessage = `Looking for ${data.targetRole} roles`;
+      }
+
+      this.priorities.set([
+        {
+          type: 'apply',
+          title: 'Add your first application',
+          description: welcomeMessage,
+          urgency: 'high',
+        },
+      ]);
+
+      // Clear mock data for new users
+      this.healthMetrics.set([]);
+      this.interviews.set([]);
+      this.recentActivity.set([]);
+      return;
+    }
+
     // Generate priorities (TODO: Replace with backend API)
     const priorities: PriorityItem[] = [];
     

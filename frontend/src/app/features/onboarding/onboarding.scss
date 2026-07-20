@@ -1,0 +1,23 @@
+// Onboarding specific styles
+.card {
+  backdrop-filter: blur(10px);
+  background: rgba(26, 31, 74, 0.8);
+  border: 1px solid rgba(103, 115, 238, 0.2);
+}
+
+// Smooth transitions
+.btn {
+  transition: all 0.3s ease;
+}
+
+.input:focus,
+.select:focus {
+  border-color: #6773ee;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(103, 115, 238, 0.1);
+}
+
+// Progress bar animation
+.bg-primary {
+  transition: width 0.5s ease-out;
+}
