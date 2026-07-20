@@ -3,5 +3,46 @@
 @tailwind utilities;
 
 body {
-  @apply min-h-screen bg-base-200 text-base-content;
+  @apply min-h-screen bg-midnight-gradient text-base-content;
+}
+
+/* Custom scrollbar for midnight theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-midnight-900;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-midnight-600 rounded-lg;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-midnight-500;
+}
+
+/* Gradient utilities */
+.bg-midnight-gradient-subtle {
+  background: linear-gradient(135deg, rgba(26, 31, 74, 0.5) 0%, rgba(37, 43, 94, 0.3) 100%);
+}
+
+/* Card hover effects with midnight theme */
+.card {
+  @apply transition-all duration-300;
+}
+
+.card:hover {
+  @apply shadow-xl shadow-midnight-900/20;
+}
+
+/* Button hover effects */
+.btn-primary {
+  @apply bg-midnight-500 hover:bg-midnight-400 border-midnight-500 hover:border-midnight-400;
+}
+
+.btn-primary:focus {
+  @apply bg-midnight-400 border-midnight-400;
 }

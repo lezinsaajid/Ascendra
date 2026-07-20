@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApplicationResponse, ApplicationService } from '../../core/services/application.service';
+import { AuthService } from '../../core/auth/auth.service';
 
 interface PriorityItem {
   type: 'follow-up' | 'apply' | 'update';
@@ -37,12 +38,14 @@ interface HealthMetric {
 })
 export class DashboardPage implements OnInit {
   private readonly appService = inject(ApplicationService);
+  private readonly authService = inject(AuthService);
 
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
 
-  // User info (TODO: Get from auth service)
-  readonly userName = signal('Alex');
+  // User info from auth service
+  readonly currentUser = this.authService.currentUser;
+  readonly userName = computed(() => this.currentUser()?.full_name || this.currentUser()?.email?.split('@')[0] || 'User');
   readonly healthScore = signal(72);
   readonly healthScoreTrend = signal(5);
 
