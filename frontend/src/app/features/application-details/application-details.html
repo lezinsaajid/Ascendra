@@ -1,0 +1,316 @@
+<div class="min-h-full">
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="flex justify-center items-center py-20 gap-3">
+    <span class="loading loading-spinner loading-lg"></span>
+    <span class="text-base-content/60">Loading application...</span>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage()" class="alert alert-error mb-6 py-3 text-sm">
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <!-- Application Details -->
+  <ng-container *ngIf="!isLoading() && application()">
+    <!-- Header -->
+    <div class="mb-6">
+      <div class="flex items-center gap-2 mb-4">
+        <button (click)="goBack()" class="btn btn-ghost btn-sm">
+          ← Back
+        </button>
+      </div>
+
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body p-6">
+          <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+            <!-- Company Info -->
+            <div class="flex items-start gap-4">
+              <div class="w-16 h-16 rounded-lg bg-base-200 flex items-center justify-center text-2xl">
+                🏢
+              </div>
+              <div>
+                <h1 class="text-2xl font-bold mb-1">{{ application()!.company }}</h1>
+                <p class="text-lg text-base-content/80 mb-2">{{ application()!.title }}</p>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="badge {{ getStatusClass(application()!.status) }}">{{ application()!.status }}</span>
+                  <span class="badge {{ getPriorityClass(application()!.priority) }}">{{ application()!.priority }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-2">
+              @if (!isEditing()) {
+                <button (click)="editApplication()" class="btn btn-sm btn-ghost">
+                  ✏️ Edit
+                </button>
+                <div class="dropdown dropdown-end">
+                  <label tabindex="0" class="btn btn-sm btn-ghost">
+                    ⋯
+                  </label>
+                  <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 border border-base-300 rounded-box w-52">
+                    <li><a (click)="deleteApplication()" class="text-error">Delete Application</a></li>
+                  </ul>
+                </div>
+              } @else {
+                <button (click)="saveApplication()" [disabled]="isSaving()" class="btn btn-sm btn-primary">
+                  @if (isSaving()) {
+                    <span class="loading loading-spinner loading-xs"></span>
+                  }
+                  Save
+                </button>
+                <button (click)="cancelEdit()" class="btn btn-sm btn-ghost">
+                  Cancel
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Meta Info -->
+          <div class="flex flex-wrap gap-6 mt-4 pt-4 border-t border-base-300 text-sm">
+            <div>
+              <span class="text-base-content/60">Applied:</span>
+              <span class="ml-1">{{ formatDate(application()!.applied_at || application()!.created_at) }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/60">Last Updated:</span>
+              <span class="ml-1">{{ formatDate(application()!.updated_at) }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/60">Source:</span>
+              <span class="ml-1">{{ application()!.source }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left Column -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Overview Section -->
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
+          <div class="card-body p-6">
+            <h2 class="card-title text-lg font-semibold mb-4">Overview</h2>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <div class="text-xs text-base-content/60 mb-1">Company</div>
+                <div class="text-sm font-medium">{{ application()!.company }}</div>
+              </div>
+              <div>
+                <div class="text-xs text-base-content/60 mb-1">Role</div>
+                <div class="text-sm font-medium">{{ application()!.title }}</div>
+              </div>
+              <div>
+                <div class="text-xs text-base-content/60 mb-1">Status</div>
+                <div class="text-sm font-medium">{{ application()!.status }}</div>
+              </div>
+              <div>
+                <div class="text-xs text-base-content/60 mb-1">Priority</div>
+                <div class="text-sm font-medium">{{ application()!.priority }}</div>
+              </div>
+              <div>
+                <div class="text-xs text-base-content/60 mb-1">Salary Range</div>
+                <div class="text-sm font-medium">{{ application()!.salary_range || 'Not specified' }}</div>
+              </div>
+              <div>
+                <div class="text-xs text-base-content/60 mb-1">Source</div>
+                <div class="text-sm font-medium">{{ application()!.source }}</div>
+              </div>
+            </div>
+            @if (application()!.url) {
+              <div class="mt-4">
+                <a [href]="application()!.url" target="_blank" class="btn btn-sm btn-ghost">
+                  🔗 View Job Posting
+                </a>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Application Timeline -->
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
+          <div class="card-body p-6">
+            <h2 class="card-title text-lg font-semibold mb-4">Application Timeline</h2>
+            <div class="space-y-4">
+              @for (stage of timelineStages(); track stage.key) {
+                @if (stage.status !== 'skipped') {
+                  <div class="flex items-start gap-4">
+                    <div class="flex flex-col items-center">
+                      <div
+                        class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium"
+                        [class.bg-primary]="stage.status === 'current'"
+                        [class.bg-success]="stage.status === 'completed'"
+                        [class.bg-base-300]="stage.status === 'pending'"
+                        [class.text-base-content]="stage.status === 'pending'"
+                        [class.text-base-100]="stage.status !== 'pending'"
+                      >
+                        @if (stage.status === 'completed') { ✓ }
+                        @if (stage.status === 'current') { ○ }
+                        @if (stage.status === 'pending') { ○ }
+                      </div>
+                      @if ($last === false) {
+                        <div
+                          class="w-0.5 h-8 my-1"
+                          [class.bg-primary]="stage.status === 'completed'"
+                          [class.bg-base-300]="stage.status !== 'completed'"
+                        ></div>
+                      }
+                    </div>
+                    <div class="flex-1 pb-4">
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="font-medium text-sm">{{ stage.label }}</span>
+                        @if (stage.status === 'current') {
+                          <span class="badge badge-primary badge-xs">Current</span>
+                        }
+                      </div>
+                      @if (stage.date) {
+                        <div class="text-xs text-base-content/60">{{ formatDate(stage.date) }}</div>
+                      }
+                      @if (stage.notes) {
+                        <div class="text-xs text-base-content/80 mt-1">{{ stage.notes }}</div>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Job Description -->
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
+          <div class="card-body p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="card-title text-lg font-semibold">Job Description</h2>
+              <button (click)="copyJobDescription()" class="btn btn-sm btn-ghost">
+                📋 Copy
+              </button>
+            </div>
+            <div class="prose prose-sm max-w-none text-base-content/80">
+              <p *ngIf="application()!.notes">{{ application()!.notes }}</p>
+              <p *ngIf="!application()!.notes" class="text-base-content/40 italic">No job description saved</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
+          <div class="card-body p-6">
+            <h2 class="card-title text-lg font-semibold mb-4">Notes</h2>
+            <textarea
+              [formControl]="notesControl()"
+              class="textarea textarea-bordered w-full h-32"
+              placeholder="Add notes about this application..."
+              (blur)="saveNotes()"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Screening Questions -->
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
+          <div class="card-body p-6">
+            <h2 class="card-title text-lg font-semibold mb-4">Screening Questions</h2>
+            <div class="space-y-4">
+              @for (question of screeningQuestions(); track question.id) {
+                <div class="border border-base-300 rounded-lg p-4">
+                  <div class="text-sm font-medium mb-2">{{ question.question }}</div>
+                  <textarea
+                    [(ngModel)]="question.answer"
+                    class="textarea textarea-bordered w-full h-20 text-sm"
+                    placeholder="Your answer..."
+                    (blur)="saveScreeningQuestion(question.id)"
+                  ></textarea>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="space-y-6">
+        <!-- Resume Used -->
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
+          <div class="card-body p-6">
+            <h2 class="card-title text-lg font-semibold mb-4">Resume Used</h2>
+            @if (application()!.resume_id) {
+              @for (resume of resumes(); track resume.id) {
+                @if (resume.id === application()!.resume_id) {
+                  <div class="p-4 bg-base-200 rounded-lg">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="text-2xl">📄</span>
+                      <div>
+                        <div class="font-medium text-sm">{{ resume.filename }}</div>
+                        <div class="text-xs text-base-content/60">{{ formatDate(resume.created_at) }}</div>
+                      </div>
+                    </div>
+                    <div class="flex gap-2">
+                      <button class="btn btn-xs btn-ghost">Download</button>
+                      <button class="btn btn-xs btn-ghost">Preview</button>
+                      <button class="btn btn-xs btn-ghost">Change</button>
+                    </div>
+                  </div>
+                }
+              }
+            } @else {
+              <div class="text-center py-4 text-base-content/40 text-sm">
+                No resume attached
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Attachments -->
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
+          <div class="card-body p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="card-title text-lg font-semibold">Attachments</h2>
+              <button (click)="addAttachment()" class="btn btn-sm btn-ghost">
+                + Add
+              </button>
+            </div>
+            @if (attachments().length === 0) {
+              <div class="text-center py-4 text-base-content/40 text-sm">
+                No attachments
+              </div>
+            } @else {
+              <div class="space-y-2">
+                @for (attachment of attachments(); track attachment.id) {
+                  <div class="flex items-center justify-between p-2 bg-base-200 rounded">
+                    <div class="flex items-center gap-2">
+                      <span>📎</span>
+                      <span class="text-sm">{{ attachment.name }}</span>
+                    </div>
+                    <button (click)="deleteAttachment(attachment.id)" class="btn btn-xs btn-ghost text-error">
+                      ×
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card bg-base-100 border border-base-300 shadow-sm">
+          <div class="card-body p-6">
+            <h2 class="card-title text-lg font-semibold mb-4">Quick Actions</h2>
+            <div class="space-y-2">
+              <button class="btn btn-sm btn-ghost w-full justify-start">
+                📧 Send Follow-up Email
+              </button>
+              <button class="btn btn-sm btn-ghost w-full justify-start">
+                📅 Schedule Interview
+              </button>
+              <button class="btn btn-sm btn-ghost w-full justify-start">
+                📝 Add to Calendar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

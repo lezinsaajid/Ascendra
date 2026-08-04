@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 
 from app.core.config import settings
 from app.core.dependencies import get_auth_service, get_current_user
@@ -6,7 +6,7 @@ from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse
 from app.schemas.user import UserResponse
 from app.services.auth_service import AuthError, AuthService
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(tags=["auth"])
 
 
 def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
@@ -52,10 +52,13 @@ def login(
 
 @router.post("/refresh", response_model=TokenResponse)
 def refresh(
+    request: Request,
     response: Response,
     auth_service: AuthService = Depends(get_auth_service),
-    refresh_token: str | None = Cookie(default=None, alias=settings.refresh_token_cookie_name),
 ) -> TokenResponse:
+    # Get refresh token from cookie
+    refresh_token = request.cookies.get(settings.refresh_token_cookie_name)
+    
     if not refresh_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

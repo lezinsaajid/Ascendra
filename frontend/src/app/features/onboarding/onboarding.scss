@@ -21,3 +21,8 @@
 .bg-primary {
   transition: width 0.5s ease-out;
 }
+
+// Center the onboarding card vertically
+.flex {
+  min-height: calc(100vh - 200px);
+}

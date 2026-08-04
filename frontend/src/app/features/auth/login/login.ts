@@ -35,7 +35,7 @@ export class LoginPage {
 
     this.authService.login(this.loginForm.value).subscribe({
       next: () => {
-        this.router.navigate(['/kanban']);
+        this.router.navigate(['/pipeline']);
       },
       error: (err) => {
         this.isLoading = false;

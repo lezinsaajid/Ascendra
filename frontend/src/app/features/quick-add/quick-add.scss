@@ -1,0 +1,33 @@
+// Quick Add specific styles
+// Maintaining existing design language - no flashy animations
+
+.card {
+  transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+// Form styling improvements
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: hsl(var(--p));
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(103, 115, 238, 0.1);
+}
+
+// Button styling
+.btn {
+  transition: all 0.2s ease;
+}
+
+// Ensure proper spacing and readability
+.form-control {
+  margin-bottom: 0.5rem;
+}
+
+.label-text {
+  font-weight: 500;
+}

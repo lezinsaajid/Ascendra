@@ -30,9 +30,18 @@
             📅
           </button>
         </div>
-        <a routerLink="/applications" class="btn btn-primary btn-sm">
-          <span class="text-lg mr-1">+</span> New Application
-        </a>
+        <div class="dropdown dropdown-end">
+          <label tabindex="0" class="btn btn-primary btn-sm">
+            <span class="text-lg mr-1">+</span> New Application
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </label>
+          <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 border border-base-300 rounded-box w-52">
+            <li><a routerLink="/applications/quick-add" class="font-medium">⚡ Quick Add (Recommended)</a></li>
+            <li><a routerLink="/applications" class="font-medium">Full Application</a></li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
@@ -73,6 +82,7 @@
           @for (app of boards[col.key]; track app.id) {
             <div
               cdkDrag
+              [routerLink]="['/applications', app.id]"
               class="card bg-base-100 border border-base-300 shadow-sm cursor-grab hover:shadow-md hover:border-primary/30 active:shadow-lg active:opacity-80 transition-all"
             >
               <!-- Drag placeholder -->
@@ -131,7 +141,7 @@
   <!-- List View -->
   <div *ngIf="!isLoading() && viewMode() === 'list'" class="space-y-3">
     @for (app of getFilteredApplications(); track app.id) {
-      <div class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-md transition-shadow">
+      <div [routerLink]="['/applications', app.id]" class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
         <div class="card-body p-4">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div class="flex-1 min-w-0">
@@ -153,7 +163,7 @@
               <div class="text-xs text-primary font-medium">
                 {{ getNextAction(app.status) }}
               </div>
-              <a [routerLink]="'/applications/' + app.id" class="btn btn-sm btn-ghost">View</a>
+              <span class="text-base-content/40">→</span>
             </div>
           </div>
         </div>

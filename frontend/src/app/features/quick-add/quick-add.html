@@ -1,0 +1,174 @@
+<div class="min-h-full">
+  <!-- Header -->
+  <div class="mb-6">
+    <div class="flex items-center gap-2 mb-2">
+      <button (click)="cancel()" class="btn btn-ghost btn-sm">
+        ← Back
+      </button>
+    </div>
+    <h1 class="text-3xl font-extrabold tracking-tight">Quick Add Application</h1>
+    <p class="text-sm text-base-content/60">Log an application in under 30 seconds</p>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage()" class="alert alert-error mb-6 py-3 text-sm">
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <!-- Quick Add Form -->
+  <div class="card bg-base-100 border border-base-300 shadow-sm max-w-2xl">
+    <div class="card-body p-6">
+      <form [formGroup]="quickAddForm" (ngSubmit)="saveQuickAdd()">
+        <!-- Required Fields -->
+        <div class="space-y-4 mb-6">
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Company Name *</span>
+            </label>
+            <input
+              type="text"
+              formControlName="company"
+              class="input input-bordered"
+              placeholder="e.g., Google"
+            />
+            @if (quickAddForm.get('company')?.invalid && quickAddForm.get('company')?.touched) {
+              <label class="label">
+                <span class="label-text-alt text-error">Company name is required</span>
+              </label>
+            }
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Job Title *</span>
+            </label>
+            <input
+              type="text"
+              formControlName="title"
+              class="input input-bordered"
+              placeholder="e.g., Senior Frontend Engineer"
+            />
+            @if (quickAddForm.get('title')?.invalid && quickAddForm.get('title')?.touched) {
+              <label class="label">
+                <span class="label-text-alt text-error">Job title is required</span>
+              </label>
+            }
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-medium">Source</span>
+              </label>
+              <select formControlName="source" class="select select-bordered">
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="Company Careers">Company Careers</option>
+                <option value="Referral">Referral</option>
+                <option value="Wellfound">Wellfound</option>
+                <option value="Instahyre">Instahyre</option>
+                <option value="Naukri">Naukri</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-medium">Date Applied</span>
+              </label>
+              <input
+                type="date"
+                formControlName="applied_at"
+                class="input input-bordered"
+              />
+            </div>
+          </div>
+
+          <div class="form-control">
+            <label class="label">
+              <span class="label-text font-medium">Current Stage</span>
+            </label>
+            <select formControlName="status" class="select select-bordered">
+              <option value="applied">Applied</option>
+              <option value="assessment">Assessment</option>
+              <option value="interview">Interview</option>
+              <option value="hr_round">HR Round</option>
+              <option value="offer">Offer</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Optional Fields -->
+        <div class="border-t border-base-300 pt-4 mb-6">
+          <p class="text-sm text-base-content/60 mb-4">Optional - Add later if needed</p>
+
+          <div class="space-y-4">
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Job Description</span>
+              </label>
+              <textarea
+                formControlName="jobDescription"
+                class="textarea textarea-bordered h-24"
+                placeholder="Paste job description here..."
+              ></textarea>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Resume Used</span>
+              </label>
+              <select formControlName="resume_id" class="select select-bordered">
+                <option value="">No Resume Attached</option>
+                @for (resume of resumes(); track resume.id) {
+                  <option [value]="resume.id">{{ resume.filename }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text">Notes</span>
+              </label>
+              <textarea
+                formControlName="notes"
+                class="textarea textarea-bordered h-20"
+                placeholder="Quick notes about this application..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Defaults Info -->
+        <div class="alert alert-info py-3 mb-6">
+          <span class="text-xs">
+            ✓ Priority set to Medium (can be changed later)
+            ✓ Status set to Applied
+            ✓ Date set to Today
+          </span>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-3">
+          <button
+            type="submit"
+            [disabled]="isSaving()"
+            class="btn btn-primary flex-1"
+          >
+            @if (isSaving()) {
+              <span class="loading loading-spinner loading-xs"></span>
+            }
+            ⚡ Quick Add
+          </button>
+          <button
+            type="button"
+            (click)="goToFullForm()"
+            class="btn btn-ghost"
+          >
+            Full Form
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

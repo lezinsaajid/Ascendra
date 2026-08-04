@@ -5,12 +5,21 @@
       <h1 class="text-3xl font-extrabold tracking-tight">Applications</h1>
       <p class="text-sm text-base-content/60">{{ totalCount() }} total applications tracked</p>
     </div>
-    <button (click)="openCreate()" class="btn btn-primary btn-sm gap-2">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-      </svg>
-      New Application
-    </button>
+    <div class="dropdown dropdown-end">
+      <label tabindex="0" class="btn btn-primary btn-sm gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        New Application
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+        </svg>
+      </label>
+      <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-100 border border-base-300 rounded-box w-52">
+        <li><a routerLink="/applications/quick-add" class="font-medium">⚡ Quick Add (Recommended)</a></li>
+        <li><a (click)="openCreate()">Full Application</a></li>
+      </ul>
+    </div>
   </div>
 
   <!-- Error -->
@@ -81,7 +90,7 @@
         </thead>
         <tbody>
           @for (app of applications(); track app.id) {
-            <tr class="hover:bg-base-200/40 border-b border-base-200 transition-colors">
+            <tr class="hover:bg-base-200/40 border-b border-base-200 transition-colors cursor-pointer" [routerLink]="['/applications', app.id]">
               <td class="align-middle">
                 <div class="font-semibold text-sm">{{ app.company }}</div>
                 <div class="text-xs text-base-content/60 truncate max-w-xs">{{ app.title }}</div>
@@ -111,7 +120,7 @@
                 {{ app.updated_at | date:'MMM d, y' }}
               </td>
               <td class="align-middle text-right">
-                <div class="flex justify-end gap-1">
+                <div class="flex justify-end gap-1" (click)="$event.stopPropagation()">
                   <button [routerLink]="['/applications', app.id, 'activity']" class="btn btn-xs btn-square btn-ghost tooltip" data-tip="Activity">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />

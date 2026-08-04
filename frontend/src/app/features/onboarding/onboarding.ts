@@ -98,7 +98,7 @@ export class OnboardingPage {
   }
 
   skipOnboarding(): void {
-    this.router.navigate(['/dashboard']);
+    this.router.navigate(['/pipeline']);
   }
 
   completeOnboarding(): void {
@@ -121,7 +121,7 @@ export class OnboardingPage {
     // Simulate API call
     setTimeout(() => {
       this.isLoading.set(false);
-      this.router.navigate(['/dashboard']);
+      this.router.navigate(['/pipeline']);
     }, 1000);
   }
 

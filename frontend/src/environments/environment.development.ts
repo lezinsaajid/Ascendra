@@ -1,4 +1,4 @@
 export const environment = {
-  production: true,
-  apiUrl: "https://ascendra-production-d547.up.railway.app/api/v1",
+  production: false,
+  apiUrl: "http://127.0.0.1:8000/api/v1",
 };

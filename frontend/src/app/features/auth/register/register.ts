@@ -48,7 +48,7 @@ export class RegisterPage {
           password: payload.password,
         }).subscribe({
           next: () => {
-            this.router.navigate(['/kanban']);
+            this.router.navigate(['/pipeline']);
           },
           error: () => {
             // Fallback to login page if auto-login fails for some reason

@@ -1,0 +1,36 @@
+// Application Details specific styles
+// Maintaining existing design language - no flashy animations or redesign
+
+.card {
+  transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+// Timeline styling
+.timeline-connector {
+  min-height: 2rem;
+}
+
+// Form styling improvements
+.textarea:focus,
+.input:focus {
+  border-color: hsl(var(--p));
+  outline: none;
+}
+
+// Maintain consistency with existing button styles
+.btn {
+  transition: all 0.2s ease;
+}
+
+// Ensure proper spacing and readability
+.prose {
+  line-height: 1.6;
+}
+
+.prose p {
+  margin-bottom: 1rem;
+}

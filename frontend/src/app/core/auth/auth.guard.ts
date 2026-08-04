@@ -3,63 +3,43 @@ import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { AuthService } from './auth.service';
 
-export const authGuard: CanActivateFn = () => {
+export const authGuard: CanActivateFn = (route) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
+  console.log('[authGuard] Checking route:', route.routeConfig?.path, 'isAuthenticated:', authService.isAuthenticated);
+
   if (authService.isAuthenticated) {
-    // Check if user has completed onboarding
-    const hasCompletedOnboarding = localStorage.getItem('ascendra_onboarding_completed');
-    if (!hasCompletedOnboarding) {
-      router.navigate(['/onboarding']);
-      return false;
-    }
+    console.log('[authGuard] Authenticated, allowing access');
     return true;
   }
 
+  console.log('[authGuard] Not authenticated, attempting refresh');
   return authService.refresh().pipe(
     map(() => {
-      // Check onboarding after refresh
-      const hasCompletedOnboarding = localStorage.getItem('ascendra_onboarding_completed');
-      if (!hasCompletedOnboarding) {
-        router.navigate(['/onboarding']);
-        return false;
-      }
+      console.log('[authGuard] Refresh succeeded, allowing access');
       return true;
     }),
     catchError(() => {
+      console.log('[authGuard] Refresh failed, redirecting to login');
       router.navigate(['/login']);
       return of(false);
     })
   );
 };
 
-export const guestGuard: CanActivateFn = () => {
+export const guestGuard: CanActivateFn = (route) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
+  console.log('[guestGuard] Checking route:', route.routeConfig?.path, 'isAuthenticated:', authService.isAuthenticated);
+
   if (authService.isAuthenticated) {
-    const hasCompletedOnboarding = localStorage.getItem('ascendra_onboarding_completed');
-    if (!hasCompletedOnboarding) {
-      router.navigate(['/onboarding']);
-    } else {
-      router.navigate(['/dashboard']);
-    }
+    console.log('[guestGuard] Authenticated, redirecting to pipeline');
+    router.navigate(['/pipeline']);
     return false;
   }
 
-  return authService.refresh().pipe(
-    map(() => {
-      const hasCompletedOnboarding = localStorage.getItem('ascendra_onboarding_completed');
-      if (!hasCompletedOnboarding) {
-        router.navigate(['/onboarding']);
-      } else {
-        router.navigate(['/dashboard']);
-      }
-      return false;
-    }),
-    catchError(() => {
-      return of(true);
-    })
-  );
+  console.log('[guestGuard] Not authenticated, allowing access');
+  return true;
 };

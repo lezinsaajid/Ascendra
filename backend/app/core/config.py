@@ -21,10 +21,10 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7
 
-    cors_origins: str = "http://localhost:4200,https://ascendra-ruby.vercel.app"
+    cors_origins: str = "http://localhost:4200,http://127.0.0.1:4200,http://127.0.0.1:62616,https://ascendra-ruby.vercel.app"
 
     refresh_token_cookie_name: str = "refresh_token"
-    refresh_token_cookie_path: str = "/api/v1/auth"
+    refresh_token_cookie_path: str = "/"
     cookie_secure: bool = False
     cookie_samesite: str = "lax"
 

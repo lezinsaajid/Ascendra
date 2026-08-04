@@ -12,6 +12,8 @@ import { DashboardPage } from './features/dashboard/dashboard';
 import { ProfilePage } from './features/profile/profile';
 import { SettingsPage } from './features/settings/settings';
 import { OnboardingPage } from './features/onboarding/onboarding';
+import { ApplicationDetailsPage } from './features/application-details/application-details';
+import { QuickAddPage } from './features/quick-add/quick-add';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
@@ -32,11 +34,13 @@ export const routes: Routes = [
     component: AppShell,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: '', pathMatch: 'full', redirectTo: 'pipeline' },
       { path: 'onboarding', component: OnboardingPage, title: 'Onboarding · Ascendra' },
       { path: 'dashboard', component: DashboardPage, title: 'Dashboard · Ascendra' },
       { path: 'pipeline', component: KanbanPage, title: 'Pipeline · Ascendra' },
       { path: 'applications', component: ApplicationsPage, title: 'Applications · Ascendra' },
+      { path: 'applications/quick-add', component: QuickAddPage, title: 'Quick Add · Ascendra' },
+      { path: 'applications/:id', component: ApplicationDetailsPage, title: 'Application Details · Ascendra' },
       { path: 'applications/:id/activity', component: ActivityPage, title: 'Activity · Ascendra' },
       { path: 'analytics', component: InsightsPage, title: 'Analytics · Ascendra' },
       { path: 'resumes', component: ResumesPage, title: 'Resumes · Ascendra' },
@@ -44,5 +48,5 @@ export const routes: Routes = [
       { path: 'settings', component: SettingsPage, title: 'Settings · Ascendra' },
     ],
   },
-  { path: '**', redirectTo: 'dashboard' },
+  { path: '**', redirectTo: 'pipeline' },
 ];

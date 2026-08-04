@@ -24,8 +24,10 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/auth`;
 
-  // In-memory access token management
+  // Access token management with localStorage persistence
   private token: string | null = null;
+  private readonly TOKEN_KEY = 'ascendra_access_token';
+  private readonly USER_KEY = 'ascendra_user';
 
   // Signal-based user state
   readonly currentUser = signal<User | null>(null);
@@ -35,15 +37,23 @@ export class AuthService {
   private refreshAttempted = false;
 
   get accessToken(): string | null {
+    if (!this.token) {
+      this.token = localStorage.getItem(this.TOKEN_KEY);
+    }
     return this.token;
   }
 
   set accessToken(value: string | null) {
     this.token = value;
+    if (value) {
+      localStorage.setItem(this.TOKEN_KEY, value);
+    } else {
+      localStorage.removeItem(this.TOKEN_KEY);
+    }
   }
 
   get isAuthenticated(): boolean {
-    return this.token !== null && this.currentUser() !== null;
+    return this.accessToken !== null && this.currentUser() !== null;
   }
 
   register(payload: { email: string; password: string; full_name?: string }): Observable<User> {
@@ -55,6 +65,8 @@ export class AuthService {
       map((res) => {
         this.token = res.access_token;
         this.currentUser.set(res.user);
+        localStorage.setItem(this.TOKEN_KEY, res.access_token);
+        localStorage.setItem(this.USER_KEY, JSON.stringify(res.user));
         this.resetRefreshAttempted(); // Reset flag on successful login
         return res;
       })
@@ -74,6 +86,8 @@ export class AuthService {
       map((res) => {
         this.token = res.access_token;
         this.currentUser.set(res.user);
+        localStorage.setItem(this.TOKEN_KEY, res.access_token);
+        localStorage.setItem(this.USER_KEY, JSON.stringify(res.user));
         this.isRefreshing = false;
         this.refreshAttempted = false;
         return res;
@@ -109,5 +123,25 @@ export class AuthService {
   clearAuth(): void {
     this.token = null;
     this.currentUser.set(null);
+    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.USER_KEY);
+  }
+
+  initializeAuth(): void {
+    const storedToken = localStorage.getItem(this.TOKEN_KEY);
+    const storedUser = localStorage.getItem(this.USER_KEY);
+
+    if (storedToken) {
+      this.token = storedToken;
+    }
+
+    if (storedUser) {
+      try {
+        this.currentUser.set(JSON.parse(storedUser));
+      } catch (e) {
+        console.error('Failed to parse stored user data', e);
+        localStorage.removeItem(this.USER_KEY);
+      }
+    }
   }
 }
