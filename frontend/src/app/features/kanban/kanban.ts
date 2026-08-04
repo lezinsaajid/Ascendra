@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CdkDragDrop, DragDropModule, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { ApplicationResponse, ApplicationService } from '../../core/services/application.service';
 
@@ -31,11 +31,13 @@ const PRIORITY_CONFIG: Record<string, { class: string; label: string; badgeClass
 })
 export class KanbanPage implements OnInit {
   private readonly appService = inject(ApplicationService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly columns = COLUMNS;
   readonly columnIds = COLUMNS.map(c => c.key);
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
   // View mode
   readonly viewMode = signal<ViewMode>('kanban');
@@ -45,6 +47,10 @@ export class KanbanPage implements OnInit {
   readonly allApplications = signal<ApplicationResponse[]>([]);
 
   ngOnInit(): void {
+    const created = this.route.snapshot.queryParamMap.get('created');
+    if (created === '1' || created === 'true') {
+      this.successMessage.set('Application created successfully.');
+    }
     this.initBoards();
     this.loadApplications();
   }

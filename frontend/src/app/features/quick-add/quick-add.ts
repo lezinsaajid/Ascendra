@@ -76,7 +76,7 @@ export class QuickAddPage {
     this.appService.createApplication(applicationData).subscribe({
       next: () => {
         this.isSaving.set(false);
-        this.router.navigate(['/applications']);
+        this.router.navigate(['/pipeline'], { queryParams: { created: '1' } });
       },
       error: (err) => {
         this.errorMessage.set(err.error?.detail || 'Failed to create application');

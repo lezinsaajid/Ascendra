@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ApplicationService, ApplicationResponse } from '../../core/services/application.service';
 import { ResumeService } from '../../core/services/resume.service';
 
@@ -50,6 +50,7 @@ export class ApplicationDetailsPage implements OnInit {
   readonly resumes = signal<any[]>([]);
 
   readonly notesForm: FormGroup;
+  readonly detailsForm: FormGroup;
   readonly screeningQuestionsForm: FormGroup;
 
   readonly notesControl = computed(() => this.notesForm.get('notes') as any);
@@ -61,6 +62,17 @@ export class ApplicationDetailsPage implements OnInit {
   constructor() {
     this.notesForm = this.fb.group({
       notes: '',
+    });
+
+    this.detailsForm = this.fb.group({
+      company: ['', Validators.required],
+      title: ['', Validators.required],
+      status: ['applied', Validators.required],
+      priority: ['medium', Validators.required],
+      source: ['LinkedIn'],
+      url: [''],
+      salary_range: [''],
+      notes: [''],
     });
 
     this.screeningQuestionsForm = this.fb.group({});
@@ -83,6 +95,17 @@ export class ApplicationDetailsPage implements OnInit {
     this.appService.getApplication(id).subscribe({
       next: (app) => {
         this.application.set(app);
+        this.detailsForm.patchValue({
+          company: app.company,
+          title: app.title,
+          status: app.status,
+          priority: app.priority,
+          source: app.source,
+          url: app.url || '',
+          salary_range: app.salary_range || '',
+          notes: app.notes || '',
+        });
+        this.notesForm.patchValue({ notes: app.notes || '' });
         this.buildTimeline(app);
         this.loadMockData();
         this.isLoading.set(false);
@@ -166,15 +189,46 @@ export class ApplicationDetailsPage implements OnInit {
   }
 
   saveApplication(): void {
+    const appId = this.application()?.id;
+    if (!appId || this.detailsForm.invalid) {
+      this.errorMessage.set('Please complete the required fields before saving.');
+      return;
+    }
+
     this.isSaving.set(true);
-    // TODO: Implement save logic
-    setTimeout(() => {
-      this.isSaving.set(false);
-      this.isEditing.set(false);
-    }, 1000);
+    this.errorMessage.set('');
+
+    const payload = this.detailsForm.getRawValue();
+    this.appService.updateApplication(appId, payload).subscribe({
+      next: (updatedApp) => {
+        this.application.set(updatedApp);
+        this.notesForm.patchValue({ notes: updatedApp.notes || '' });
+        this.buildTimeline(updatedApp);
+        this.isSaving.set(false);
+        this.isEditing.set(false);
+      },
+      error: () => {
+        this.errorMessage.set('Failed to save application');
+        this.isSaving.set(false);
+      },
+    });
   }
 
   cancelEdit(): void {
+    const currentApp = this.application();
+    if (currentApp) {
+      this.detailsForm.patchValue({
+        company: currentApp.company,
+        title: currentApp.title,
+        status: currentApp.status,
+        priority: currentApp.priority,
+        source: currentApp.source,
+        url: currentApp.url || '',
+        salary_range: currentApp.salary_range || '',
+        notes: currentApp.notes || '',
+      });
+      this.notesForm.patchValue({ notes: currentApp.notes || '' });
+    }
     this.isEditing.set(false);
   }
 

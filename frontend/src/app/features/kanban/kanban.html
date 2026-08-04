@@ -50,6 +50,10 @@
     <span>{{ errorMessage() }}</span>
   </div>
 
+  <div *ngIf="successMessage()" class="alert alert-success mb-4 py-3 text-sm">
+    <span>{{ successMessage() }}</span>
+  </div>
+
   <div *ngIf="isLoading()" class="flex justify-center items-center py-20 gap-3">
     <span class="loading loading-spinner loading-lg"></span>
     <span class="text-base-content/60">Loading pipeline...</span>

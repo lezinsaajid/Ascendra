@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApplicationResponse, ApplicationService, ApplicationFilters, ApplicationCreate, ApplicationUpdate } from '../../core/services/application.service';
 
 export const STATUS_OPTIONS = ['wishlist','applied','assessment','interview','hr_round','offer','rejected'];
@@ -27,11 +27,13 @@ const STATUS_BADGES: Record<string, string> = {
 })
 export class ApplicationsPage implements OnInit {
   private readonly appService = inject(ApplicationService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly applications = signal<ApplicationResponse[]>([]);
   readonly isLoading = signal(false);
   readonly totalCount = signal(0);
   readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
   // Filter state
   searchQuery = '';
@@ -54,6 +56,10 @@ export class ApplicationsPage implements OnInit {
   readonly sourceOptions = SOURCE_OPTIONS;
 
   ngOnInit(): void {
+    const created = this.route.snapshot.queryParamMap.get('created');
+    if (created === '1' || created === 'true') {
+      this.successMessage.set('Application created successfully.');
+    }
     this.loadApplications();
   }
 
@@ -162,6 +168,7 @@ export class ApplicationsPage implements OnInit {
       next: () => {
         this.isSaving = false;
         this.showModal = false;
+        this.successMessage.set(this.isEditing ? 'Application updated successfully.' : 'Application created successfully.');
         this.loadApplications();
       },
       error: (err) => {

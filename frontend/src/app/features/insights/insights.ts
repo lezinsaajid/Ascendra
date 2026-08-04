@@ -21,6 +21,7 @@ export class InsightsPage implements OnInit {
   readonly stats = signal<InsightStats | null>(null);
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
+  readonly hasData = computed(() => !!this.stats() && (this.stats()!.total > 0 || this.stats()!.this_week > 0 || this.stats()!.offers > 0 || this.stats()!.rejections > 0));
 
   // Computed recommendations based on stats
   readonly recommendations = computed(() => {
@@ -85,7 +86,11 @@ export class InsightsPage implements OnInit {
   ngOnInit(): void {
     this.insightsService.getStats().subscribe({
       next: (data) => {
-        this.stats.set(data);
+        this.stats.set({
+          ...data,
+          status_breakdown: data.status_breakdown ?? {},
+          source_breakdown: data.source_breakdown ?? {},
+        });
         this.isLoading.set(false);
       },
       error: (err) => {

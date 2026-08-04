@@ -27,6 +27,10 @@
     <span>{{ errorMessage() }}</span>
   </div>
 
+  <div *ngIf="successMessage()" class="alert alert-success py-3 text-sm">
+    <span>{{ successMessage() }}</span>
+  </div>
+
   <!-- Filters -->
   <div class="flex flex-wrap gap-3">
     <input
