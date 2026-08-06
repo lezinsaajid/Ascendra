@@ -176,59 +176,92 @@
   </div>
 
   <!-- Timeline View -->
-  <div *ngIf="!isLoading() && viewMode() === 'timeline'" class="max-w-4xl mx-auto">
-    @if (getTimelineApplications().length === 0) {
-      <div class="card bg-base-100 border border-base-300 shadow-sm">
-        <div class="card-body py-16 text-center">
-          <div class="text-6xl mb-4">📅</div>
-          <h3 class="text-lg font-semibold mb-2">No Applications Yet</h3>
-          <p class="text-sm text-base-content/60">Start adding applications to see your timeline.</p>
+  <div *ngIf="!isLoading() && viewMode() === 'timeline'" class="max-w-5xl mx-auto space-y-6">
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-xl font-semibold">Application Activity (Last 30 Days)</h2>
+            <p class="text-sm text-base-content/60">A daily snapshot of your job search momentum.</p>
+          </div>
+          <div class="badge badge-outline badge-sm">Live updates</div>
+        </div>
+
+        <div class="rounded-xl bg-base-200/40 p-4">
+          <svg viewBox="0 0 100 56" class="w-full h-48">
+            <path d="M0 56 L0 48 L100 56" fill="transparent"></path>
+            <polyline
+              fill="none"
+              stroke="hsl(var(--p))"
+              stroke-width="2.5"
+              [attr.points]="getTrendPath(trendChartData())"
+            ></polyline>
+            <polygon fill="hsla(var(--p), 0.16)" [attr.points]="getTrendAreaPath(trendChartData())"></polygon>
+          </svg>
+          <div class="flex justify-between text-[11px] text-base-content/50 mt-2">
+            @for (point of trendChartData(); track point.date) {
+              <span>{{ point.label }}</span>
+            }
+          </div>
         </div>
       </div>
-    } @else {
-      <div class="relative">
-        <!-- Timeline Line -->
-        <div class="absolute left-6 top-0 bottom-0 w-0.5 bg-base-300"></div>
-        
-        @for (app of getTimelineApplications(); track app.id) {
-          <div class="relative pl-16 pb-8">
-            <!-- Timeline Dot -->
-            <div class="absolute left-4 w-5 h-5 rounded-full border-4 border-base-100 {{ getTimelineStatusColor(app.status) }}"></div>
-            
-            <!-- Timeline Card -->
-            <div [routerLink]="['/applications', app.id]" class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
-              <div class="card-body p-4">
-                <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
-                  <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-2 mb-1">
-                      <span class="font-semibold text-sm">{{ app.company }}</span>
-                      <span class="badge badge-xs {{ getPriorityConfig(app.priority).badgeClass }}">{{ getPriorityConfig(app.priority).label }}</span>
-                    </div>
-                    <div class="text-sm text-base-content/70 mb-2">{{ app.title }}</div>
-                    <div class="flex items-center gap-2 text-xs text-base-content/50">
-                      <span class="font-medium text-primary">{{ getTimelineDate(app) }}</span>
-                      <span>•</span>
-                      <span class="capitalize">{{ app.status.replace('_', ' ') }}</span>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <div class="text-xs text-primary font-medium">
-                      {{ getNextAction(app.status) }}
-                    </div>
-                    <span class="text-base-content/40">→</span>
-                  </div>
+    </div>
+
+    <div class="card bg-base-100 border border-base-300 shadow-sm">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold">Activity Timeline</h3>
+          <span class="text-sm text-base-content/50">Newest events first</span>
+        </div>
+
+        @if (activityEvents().length === 0) {
+          <div class="text-center py-10 text-base-content/60">
+            <div class="text-4xl mb-3">📈</div>
+            <p>Your activity feed will appear here as soon as you add applications.</p>
+          </div>
+        } @else {
+          <div class="space-y-6">
+            @for (group of getTimelineGroups(); track group.key) {
+              <div>
+                <div class="text-sm font-semibold uppercase tracking-[0.2em] text-base-content/40 mb-3">{{ group.label }}</div>
+                <div class="space-y-3">
+                  @for (event of group.events; track event.id) {
+                    <button
+                      type="button"
+                      [routerLink]="['/applications', event.applicationId]"
+                      class="w-full text-left card bg-base-200/60 border border-base-300 hover:border-primary/40 hover:shadow-sm transition-all"
+                    >
+                      <div class="card-body p-4">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                          <div class="flex items-start gap-3 min-w-0">
+                            <div class="mt-0.5 flex h-10 w-10 items-center justify-center rounded-full bg-base-100 border border-base-300 text-base-content/70">
+                              <i class="fas {{ event.icon }}"></i>
+                            </div>
+                            <div class="min-w-0">
+                              <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-semibold text-sm">{{ event.title }}</span>
+                                <span class="badge badge-xs {{ event.badgeClass }}">{{ event.badgeLabel }}</span>
+                              </div>
+                              <div class="text-sm text-base-content/70 mt-1">
+                                <span class="font-medium">{{ event.company }}</span>
+                                <span class="mx-2 text-base-content/40">•</span>
+                                <span>{{ event.role }}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="text-sm text-base-content/50 whitespace-nowrap">
+                            {{ event.timestamp | date:'MMM d, y • h:mm a' }}
+                          </div>
+                        </div>
+                      </div>
+                    </button>
+                  }
                 </div>
-                
-                @if (getFollowUpStatus(app).needsFollowUp) {
-                  <div class="alert alert-warning py-2 px-3 mt-3">
-                    <span class="text-xs">⚠️ Follow-up needed ({{ Math.abs(getFollowUpStatus(app).daysUntil) }} days overdue)</span>
-                  </div>
-                }
               </div>
-            </div>
+            }
           </div>
         }
       </div>
-    }
+    </div>
   </div>
 </div>
