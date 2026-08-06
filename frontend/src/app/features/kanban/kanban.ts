@@ -133,7 +133,6 @@ export class KanbanPage implements OnInit {
   }
 
   getNextAction(status: string): string {
-    // TODO: Enhance with backend-driven next actions
     const nextActions: Record<string, string> = {
       wishlist: 'Apply to this role',
       applied: 'Wait for response or follow up',
@@ -168,5 +167,33 @@ export class KanbanPage implements OnInit {
       const dateB = b.applied_at ? new Date(b.applied_at).getTime() : 0;
       return dateB - dateA;
     });
+  }
+
+  getTimelineApplications(): ApplicationResponse[] {
+    // For timeline view, return all applications sorted by date (newest first)
+    return this.allApplications().sort((a, b) => {
+      const dateA = a.applied_at ? new Date(a.applied_at).getTime() : 0;
+      const dateB = b.applied_at ? new Date(b.applied_at).getTime() : 0;
+      return dateB - dateA;
+    });
+  }
+
+  getTimelineDate(app: ApplicationResponse): string {
+    if (!app.applied_at) return 'No date';
+    const date = new Date(app.applied_at);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  getTimelineStatusColor(status: string): string {
+    const colorMap: Record<string, string> = {
+      wishlist: 'bg-neutral',
+      applied: 'bg-info',
+      assessment: 'bg-warning',
+      interview: 'bg-primary',
+      hr_round: 'bg-secondary',
+      offer: 'bg-success',
+      rejected: 'bg-error',
+    };
+    return colorMap[status] || 'bg-neutral';
   }
 }

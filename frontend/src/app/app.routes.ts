@@ -34,7 +34,7 @@ export const routes: Routes = [
     component: AppShell,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'pipeline' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'onboarding', component: OnboardingPage, title: 'Onboarding · Ascendra' },
       { path: 'dashboard', component: DashboardPage, title: 'Dashboard · Ascendra' },
       { path: 'pipeline', component: KanbanPage, title: 'Pipeline · Ascendra' },
@@ -48,5 +48,5 @@ export const routes: Routes = [
       { path: 'settings', component: SettingsPage, title: 'Settings · Ascendra' },
     ],
   },
-  { path: '**', redirectTo: 'pipeline' },
+  { path: '**', redirectTo: 'dashboard' },
 ];

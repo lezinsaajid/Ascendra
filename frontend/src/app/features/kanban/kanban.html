@@ -175,13 +175,60 @@
     }
   </div>
 
-  <!-- Timeline View (Placeholder) -->
-  <div *ngIf="!isLoading() && viewMode() === 'timeline'" class="card bg-base-100 border border-base-300 shadow-sm">
-    <div class="card-body py-16 text-center">
-      <div class="text-6xl mb-4">📅</div>
-      <h3 class="text-lg font-semibold mb-2">Timeline View</h3>
-      <p class="text-sm text-base-content/60 mb-4">TODO: Backend API needed for timeline visualization</p>
-      <p class="text-xs text-base-content/40">This view will show your application journey over time with key milestones and events.</p>
-    </div>
+  <!-- Timeline View -->
+  <div *ngIf="!isLoading() && viewMode() === 'timeline'" class="max-w-4xl mx-auto">
+    @if (getTimelineApplications().length === 0) {
+      <div class="card bg-base-100 border border-base-300 shadow-sm">
+        <div class="card-body py-16 text-center">
+          <div class="text-6xl mb-4">📅</div>
+          <h3 class="text-lg font-semibold mb-2">No Applications Yet</h3>
+          <p class="text-sm text-base-content/60">Start adding applications to see your timeline.</p>
+        </div>
+      </div>
+    } @else {
+      <div class="relative">
+        <!-- Timeline Line -->
+        <div class="absolute left-6 top-0 bottom-0 w-0.5 bg-base-300"></div>
+        
+        @for (app of getTimelineApplications(); track app.id) {
+          <div class="relative pl-16 pb-8">
+            <!-- Timeline Dot -->
+            <div class="absolute left-4 w-5 h-5 rounded-full border-4 border-base-100 {{ getTimelineStatusColor(app.status) }}"></div>
+            
+            <!-- Timeline Card -->
+            <div [routerLink]="['/applications', app.id]" class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <div class="card-body p-4">
+                <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="font-semibold text-sm">{{ app.company }}</span>
+                      <span class="badge badge-xs {{ getPriorityConfig(app.priority).badgeClass }}">{{ getPriorityConfig(app.priority).label }}</span>
+                    </div>
+                    <div class="text-sm text-base-content/70 mb-2">{{ app.title }}</div>
+                    <div class="flex items-center gap-2 text-xs text-base-content/50">
+                      <span class="font-medium text-primary">{{ getTimelineDate(app) }}</span>
+                      <span>•</span>
+                      <span class="capitalize">{{ app.status.replace('_', ' ') }}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="text-xs text-primary font-medium">
+                      {{ getNextAction(app.status) }}
+                    </div>
+                    <span class="text-base-content/40">→</span>
+                  </div>
+                </div>
+                
+                @if (getFollowUpStatus(app).needsFollowUp) {
+                  <div class="alert alert-warning py-2 px-3 mt-3">
+                    <span class="text-xs">⚠️ Follow-up needed ({{ Math.abs(getFollowUpStatus(app).daysUntil) }} days overdue)</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
   </div>
 </div>

@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { AuthService } from '../../core/auth/auth.service';
 
 interface Education {
   institution: string;
@@ -34,6 +35,7 @@ interface Certification {
 })
 export class ProfilePage implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
 
   readonly isLoading = signal(false);
   readonly isSaving = signal(false);
@@ -85,8 +87,134 @@ export class ProfilePage implements OnInit {
 
   loadProfile(): void {
     this.isLoading.set(true);
-    // TODO: Load from backend API when available
-    // For now, initialize with empty data
+    
+    // Load demo profile data based on logged-in user
+    const currentUser = this.authService.currentUser();
+    const email = currentUser?.email || '';
+    
+    // Demo profile data for seeded users
+    const demoProfiles: Record<string, any> = {
+      'miya@gmail.com': {
+        fullName: 'Miya Sharma',
+        email: 'miya@gmail.com',
+        phone: '+91 98765 43210',
+        location: 'Bangalore, India',
+        targetRoles: ['Associate Product Manager', 'Product Analyst', 'Product Operations'],
+        preferredLocations: ['Bangalore', 'Mumbai', 'Remote'],
+        salaryMin: '25',
+        salaryMax: '45',
+        yearsOfExperience: 2,
+        linkedIn: 'linkedin.com/in/miya-sharma',
+        github: 'github.com/miya-sharma',
+        portfolio: 'miya-sharma.dev',
+        technicalSkills: 'Product Management, SQL, Python, Data Analysis, A/B Testing, User Research, Agile, Jira, Figma',
+        softSkills: 'Communication, Leadership, Problem Solving, Team Collaboration, Critical Thinking'
+      },
+      'liya@gmail.com': {
+        fullName: 'Liya Patel',
+        email: 'liya@gmail.com',
+        phone: '+91 98765 43211',
+        location: 'Bangalore, India',
+        targetRoles: ['Product Analyst', 'Business Analyst', 'Data Analyst'],
+        preferredLocations: ['Bangalore', 'Hyderabad', 'Remote'],
+        salaryMin: '20',
+        salaryMax: '35',
+        yearsOfExperience: 1.5,
+        linkedIn: 'linkedin.com/in/liya-patel',
+        github: 'github.com/liya-patel',
+        portfolio: 'liya-patel.dev',
+        technicalSkills: 'SQL, Python, Tableau, Power BI, Data Analysis, Product Analytics, Fintech, Payments',
+        softSkills: 'Analytical Thinking, Communication, Team Collaboration, Problem Solving'
+      }
+    };
+
+    const profileData = demoProfiles[email] || {
+      fullName: currentUser?.full_name || '',
+      email: email,
+      phone: '',
+      location: '',
+      targetRoles: [],
+      preferredLocations: [],
+      salaryMin: '',
+      salaryMax: '',
+      yearsOfExperience: 0,
+      linkedIn: '',
+      github: '',
+      portfolio: '',
+      technicalSkills: '',
+      softSkills: ''
+    };
+
+    // Populate form
+    this.profileForm.patchValue(profileData);
+
+    // Populate demo education
+    if (email === 'miya@gmail.com') {
+      this.education.set([
+        {
+          institution: 'Indian Institute of Technology (IIT) Bombay',
+          degree: 'Bachelor of Technology',
+          field: 'Computer Science',
+          startYear: '2018',
+          endYear: '2022'
+        }
+      ]);
+      this.workExperience.set([
+        {
+          company: 'TechFin Solutions',
+          role: 'Associate Product Intern',
+          startDate: '2022-07',
+          endDate: '2023-01',
+          current: false
+        },
+        {
+          company: 'DataDriven Corp',
+          role: 'Business Analyst Intern',
+          startDate: '2021-06',
+          endDate: '2021-12',
+          current: false
+        }
+      ]);
+      this.certifications.set([
+        {
+          name: 'Google Analytics Certified',
+          issuer: 'Google',
+          date: '2023-03'
+        },
+        {
+          name: 'AWS Certified Cloud Practitioner',
+          issuer: 'Amazon Web Services',
+          date: '2022-11'
+        }
+      ]);
+    } else if (email === 'liya@gmail.com') {
+      this.education.set([
+        {
+          institution: 'National Institute of Technology (NIT) Trichy',
+          degree: 'Bachelor of Engineering',
+          field: 'Information Technology',
+          startYear: '2019',
+          endYear: '2023'
+        }
+      ]);
+      this.workExperience.set([
+        {
+          company: 'PayTech Solutions',
+          role: 'Data Analyst',
+          startDate: '2023-02',
+          endDate: '',
+          current: true
+        }
+      ]);
+      this.certifications.set([
+        {
+          name: 'Tableau Desktop Specialist',
+          issuer: 'Tableau',
+          date: '2023-06'
+        }
+      ]);
+    }
+
     this.isLoading.set(false);
   }
 
@@ -100,12 +228,12 @@ export class ProfilePage implements OnInit {
     this.errorMessage.set('');
     this.successMessage.set('');
 
-    // TODO: Save to backend API when available
+    // Simulate save (backend integration pending)
     setTimeout(() => {
       this.isSaving.set(false);
       this.successMessage.set('Profile saved successfully!');
       setTimeout(() => this.successMessage.set(''), 3000);
-    }, 1000);
+    }, 500);
   }
 
   // Education methods
